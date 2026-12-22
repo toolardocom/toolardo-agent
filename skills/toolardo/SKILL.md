@@ -1,6 +1,6 @@
 ---
 name: toolardo
-description: Use the Toolardo Agent CLI to process authorized public or synthetic files via 20 hosted tools: PDF, OCR, document conversion, spreadsheet cleaning, CSV/JSON diffs, SQLite queries, image compression and approximate molecular spectra. Prefer CLI file paths and JSON summaries instead of placing file contents or Base64 in model context.
+description: "Use the Toolardo Agent CLI to process authorized public or synthetic files via 20 hosted tools: PDF, OCR, document conversion, spreadsheet cleaning, CSV/JSON diffs, SQLite queries, image compression and approximate molecular spectra. Prefer CLI file paths and JSON summaries instead of placing file contents or Base64 in model context."
 compatibility: Python 3.10+, HTTPS access, Toolardo thin client; no other runtime dependencies. Trusted environment proxy optional. Limited keyless public beta.
 metadata:
   author: Toolardo
