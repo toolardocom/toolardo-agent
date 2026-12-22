@@ -1,0 +1,1703 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Toolardo Agent Gateway",
+    "version": "0.1.1",
+    "description": "20 hosted processing tools. Inputs are sent to the server. Guest access is temporary; check account and tools. See SKILL.md for 2 MiB guest limits and remote restrictions."
+  },
+  "servers": [
+    {
+      "url": "https://mcp.toolardo.com/api/v1"
+    }
+  ],
+  "security": [
+    {},
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/tools": {
+      "get": {
+        "operationId": "listTools",
+        "description": "Live enabled tool descriptions and argument definitions.",
+        "responses": {
+          "200": {
+            "description": "Current live data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Private trial or balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access, origin or scope denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota or rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Busy or disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "get": {
+        "operationId": "getAccount",
+        "description": "Live plan, quota and guest scope.",
+        "responses": {
+          "200": {
+            "description": "Current live data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Private trial or balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access, origin or scope denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota or rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Busy or disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/run": {
+      "post": {
+        "operationId": "runTool",
+        "description": "Execute one tool. For guest jobs: 2 MiB combined uploads, 32 files/directories, 3 MiB JSON body, 128 SMILES characters; single SMILES only. 30 seconds maximum. Outputs are base64 artifacts, maximum 8 MiB combined. For all jobs, use safe relative upload paths and plain output filenames. Inputs are sent to Toolardo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Job"
+              },
+              "examples": {
+                "ethanol": {
+                  "value": {
+                    "tool": "spectra_predictor",
+                    "arguments": {
+                      "smiles": "CCO"
+                    }
+                  }
+                },
+                "jsonDiff": {
+                  "value": {
+                    "tool": "json_diff",
+                    "arguments": {
+                      "before": "a.json",
+                      "after": "b.json"
+                    },
+                    "files": [
+                      {
+                        "path": "a.json",
+                        "base64": "eyJ4IjoxfQ=="
+                      },
+                      {
+                        "path": "b.json",
+                        "base64": "eyJ4IjoyfQ=="
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary and downloadable base64 artifacts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Private trial or balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access, origin or scope denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota or rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Busy or disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
+        },
+        "required": [
+          "path",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "result": {},
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result",
+          "artifacts",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "Job_sdf_to_mol2": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "sdf_to_mol2"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Convert SDF/MOL V2000 or V3000 records to MOL2 using Toolardo's existing parser and writer. Preserve coordinates and connectivity; inferred Tripos types, no new partial charges."
+      },
+      "Job_smiles_to_mol2": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "smiles_to_mol2"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "smiles": {
+                "type": "string",
+                "default": ""
+              },
+              "input": {
+                "type": "string",
+                "default": "",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "seed": {
+                "type": "integer",
+                "default": 42
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Generate approximate 3D MOL2 coordinates and Gasteiger charges (when supported) with sci-form on Toolardo servers. Guest mode accepts one SMILES string only; keyed mode supports uploaded SMILES-lines files."
+      },
+      "Job_spectra_predictor": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "spectra_predictor"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "smiles": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "seed": {
+                "type": "integer",
+                "default": 42
+              }
+            },
+            "required": [
+              "smiles"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Predict approximate FTIR (UFF), UV-Vis (sTDA), and 1H/13C NMR using the same sci-form WASM engine as the website. Screening/teaching only; not experimental or validated high-level spectra."
+      },
+      "Job_csv_diff": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "csv_diff"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "after": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "key": {
+                "type": "string",
+                "default": ""
+              },
+              "delimiter": {
+                "type": "string",
+                "default": ","
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "max_changes": {
+                "type": "integer",
+                "default": 10000
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Compare CSV files by row index or unique key column; report added, removed and changed rows and changed columns."
+      },
+      "Job_excel_data_cleaner": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "excel_data_cleaner"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "sheet": {
+                "type": "string",
+                "default": ""
+              },
+              "trim": {
+                "type": "boolean",
+                "default": true
+              },
+              "numbers": {
+                "type": "boolean",
+                "default": false
+              },
+              "empty": {
+                "type": "boolean",
+                "default": true
+              },
+              "dupes": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Clean one spreadsheet sheet: trim strings, optionally convert numeric text, remove empty and duplicate rows. Save a new XLSX; other sheets remain present. Formulas are preserved, but row deletion may affect references."
+      },
+      "Job_json_diff": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "json_diff"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "after": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "max_changes": {
+                "type": "integer",
+                "default": 10000
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Compare two UTF-8 JSON files structurally, ignoring object key ordering. Save a complete bounded JSON diff; no source files changed."
+      },
+      "Job_sqlite_query": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "sqlite_query"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "query": {
+                "type": "string",
+                "default": ""
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "limit": {
+                "type": "integer",
+                "default": 1000
+              },
+              "format": {
+                "type": "string",
+                "default": "json",
+                "enum": [
+                  "json",
+                  "csv"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Inspect a SQLite file schema or execute a read-only query, with bounded output. Input database is never overwritten. No SQL dump execution or extension loading."
+      },
+      "Job_document_to_markdown": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "document_to_markdown"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "ocr_scans": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Convert uploaded PDF, DOCX, PPTX, XLSX, XLS, ODS, EPUB, HTML, CSV, TSV, JSON, XML, TXT or MD to Markdown on Toolardo servers. OCR image-only PDF pages; extraction is not guaranteed layout-faithful."
+      },
+      "Job_duplicate_file_finder": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "duplicate_file_finder"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "max_files": {
+                "type": "integer",
+                "default": 20000
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Read-only exact duplicate finder: size grouping, SHA-256, final byte comparison. No deletion or renaming. Ignores symlinks."
+      },
+      "Job_privacy_scan": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "privacy_scan"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Passive server-side scan of uploaded files: filename risks, EXIF/GPS, PDF and supported Office metadata. Indicators only; do not send confidential data. Directory inputs scan bounded regular files."
+      },
+      "Job_image_compressor": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "image_compressor"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "format": {
+                "type": "string",
+                "default": "webp",
+                "enum": [
+                  "jpeg",
+                  "png",
+                  "webp"
+                ]
+              },
+              "quality": {
+                "type": "integer",
+                "default": 80
+              },
+              "max_width": {
+                "type": "integer",
+                "default": 1920
+              },
+              "max_height": {
+                "type": "integer",
+                "default": 1920
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Compress or resize an uploaded image on Toolardo servers. JPEG, PNG and WebP outputs. EXIF orientation respected; metadata omitted; animated files rejected."
+      },
+      "Job_apache_log_analyzer": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "apache_log_analyzer"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "bot_404_threshold": {
+                "type": "integer",
+                "default": 3
+              },
+              "country_db": {
+                "type": "string",
+                "default": "",
+                "description": "Relative logical path inside uploaded files/directories."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Analyze uploaded Apache combined logs (plain/gzip/TAR) for bot and AI-agent traffic and visitor estimates. Optional uploaded DB-IP CSV(.gz); no raw visitor IPs returned. Use sanitized logs."
+      },
+      "Job_compress_pdf": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "compress_pdf"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "mode": {
+                "type": "string",
+                "default": "lossless",
+                "enum": [
+                  "lossless",
+                  "raster"
+                ]
+              },
+              "dpi": {
+                "type": "integer",
+                "default": 120
+              },
+              "quality": {
+                "type": "integer",
+                "default": 70
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Compress PDF losslessly with content-stream optimization (default), or explicitly rasterize page images at chosen DPI/quality. Raster mode destroys original searchable text, vector content, forms and signatures."
+      },
+      "Job_merge_pdf": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "merge_pdf"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              }
+            },
+            "required": [
+              "inputs"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Merge two or more local PDFs in supplied order into a new PDF. No input file is overwritten; encrypted files unsupported."
+      },
+      "Job_ocr_pdf": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "ocr_pdf"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "json_output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "searchable_pdf": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "pages": {
+                "type": "string",
+                "default": ""
+              },
+              "dpi": {
+                "type": "integer",
+                "default": 150
+              },
+              "force": {
+                "type": "boolean",
+                "default": false
+              },
+              "backend": {
+                "type": "string",
+                "default": "cpu",
+                "enum": [
+                  "cpu"
+                ]
+              },
+              "threads": {
+                "type": "integer",
+                "default": 1,
+                "enum": [
+                  1
+                ]
+              },
+              "checkpoint": {
+                "type": "string",
+                "default": "",
+                "enum": [
+                  ""
+                ],
+                "description": "Remote checkpoints disabled."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Run PP-OCRv6 via native ONNX on Toolardo servers. Preserve embedded text unless force=true; export TXT, positioned JSON and optional raster searchable PDF. Remote CPU only, one thread; no checkpoints."
+      },
+      "Job_pdf_security": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "pdf_security"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Inspect PDF objects and bounded decoded streams for suspicious active-content signals without rendering or executing the document. Not a malware verdict."
+      },
+      "Job_split_pdf": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "split_pdf"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "pages": {
+                "type": "string",
+                "default": ""
+              },
+              "chunk_size": {
+                "type": "integer",
+                "default": 1
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Split selected pages into chunks (default one page each) and save a ZIP of individual PDFs. Accept page ranges such as 1-3,5."
+      },
+      "Job_pdf_to_excel": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "pdf_to_excel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "pages": {
+                "type": "string",
+                "default": ""
+              },
+              "ocr_scans": {
+                "type": "boolean",
+                "default": true
+              },
+              "dpi": {
+                "type": "integer",
+                "default": 150
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Extract digital PDF tables into XLSX; use server-side PP-OCRv6 for scanned pages with heuristic reconstruction. Review scanned and complex tables."
+      },
+      "Job_repo_analyze": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "repo_analyze"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Analyze an uploaded folder or ZIP statically, reporting stacks, manifests, entry points, dependency groups and Mermaid. Never executes repository code. Review files before uploading; omit secrets and dependencies."
+      },
+      "Job_citation_doi_checker": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "const": "citation_doi_checker"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Relative logical path inside uploaded files/directories."
+              },
+              "output": {
+                "type": "string",
+                "default": "",
+                "description": "Optional plain output filename, no directory."
+              },
+              "verify": {
+                "type": "boolean",
+                "default": false,
+                "enum": [
+                  false
+                ],
+                "description": "Remote network verification disabled."
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Upload"
+            },
+            "maxItems": 256
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "additionalProperties": false,
+        "description": "Extract DOI names from uploaded UTF-8 bibliographies. Remote network DOI verification is disabled; DOI extraction does not validate claims."
+      },
+      "Job": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Job_sdf_to_mol2"
+          },
+          {
+            "$ref": "#/components/schemas/Job_smiles_to_mol2"
+          },
+          {
+            "$ref": "#/components/schemas/Job_spectra_predictor"
+          },
+          {
+            "$ref": "#/components/schemas/Job_csv_diff"
+          },
+          {
+            "$ref": "#/components/schemas/Job_excel_data_cleaner"
+          },
+          {
+            "$ref": "#/components/schemas/Job_json_diff"
+          },
+          {
+            "$ref": "#/components/schemas/Job_sqlite_query"
+          },
+          {
+            "$ref": "#/components/schemas/Job_document_to_markdown"
+          },
+          {
+            "$ref": "#/components/schemas/Job_duplicate_file_finder"
+          },
+          {
+            "$ref": "#/components/schemas/Job_privacy_scan"
+          },
+          {
+            "$ref": "#/components/schemas/Job_image_compressor"
+          },
+          {
+            "$ref": "#/components/schemas/Job_apache_log_analyzer"
+          },
+          {
+            "$ref": "#/components/schemas/Job_compress_pdf"
+          },
+          {
+            "$ref": "#/components/schemas/Job_merge_pdf"
+          },
+          {
+            "$ref": "#/components/schemas/Job_ocr_pdf"
+          },
+          {
+            "$ref": "#/components/schemas/Job_pdf_security"
+          },
+          {
+            "$ref": "#/components/schemas/Job_split_pdf"
+          },
+          {
+            "$ref": "#/components/schemas/Job_pdf_to_excel"
+          },
+          {
+            "$ref": "#/components/schemas/Job_repo_analyze"
+          },
+          {
+            "$ref": "#/components/schemas/Job_citation_doi_checker"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "tool",
+          "mapping": {
+            "sdf_to_mol2": "#/components/schemas/Job_sdf_to_mol2",
+            "smiles_to_mol2": "#/components/schemas/Job_smiles_to_mol2",
+            "spectra_predictor": "#/components/schemas/Job_spectra_predictor",
+            "csv_diff": "#/components/schemas/Job_csv_diff",
+            "excel_data_cleaner": "#/components/schemas/Job_excel_data_cleaner",
+            "json_diff": "#/components/schemas/Job_json_diff",
+            "sqlite_query": "#/components/schemas/Job_sqlite_query",
+            "document_to_markdown": "#/components/schemas/Job_document_to_markdown",
+            "duplicate_file_finder": "#/components/schemas/Job_duplicate_file_finder",
+            "privacy_scan": "#/components/schemas/Job_privacy_scan",
+            "image_compressor": "#/components/schemas/Job_image_compressor",
+            "apache_log_analyzer": "#/components/schemas/Job_apache_log_analyzer",
+            "compress_pdf": "#/components/schemas/Job_compress_pdf",
+            "merge_pdf": "#/components/schemas/Job_merge_pdf",
+            "ocr_pdf": "#/components/schemas/Job_ocr_pdf",
+            "pdf_security": "#/components/schemas/Job_pdf_security",
+            "split_pdf": "#/components/schemas/Job_split_pdf",
+            "pdf_to_excel": "#/components/schemas/Job_pdf_to_excel",
+            "repo_analyze": "#/components/schemas/Job_repo_analyze",
+            "citation_doi_checker": "#/components/schemas/Job_citation_doi_checker"
+          }
+        }
+      }
+    }
+  }
+}

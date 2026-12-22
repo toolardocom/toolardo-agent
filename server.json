@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.toolardocom/agent-gateway",
+  "title": "Toolardo Agent Gateway",
+  "description": "Hosted document, PDF, data, image and molecular tools for AI agents. Limited keyless beta.",
+  "version": "0.1.1",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.toolardo.com/mcp"
+    }
+  ],
+  "websiteUrl": "https://toolardo.com/"
+}

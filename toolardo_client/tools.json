@@ -1,0 +1,569 @@
+[
+  {
+    "name": "sdf_to_mol2",
+    "command": "chem sdf-to-mol2",
+    "title": "SDF to MOL2",
+    "description": "Convert SDF/MOL V2000 or V3000 records to MOL2 using Toolardo's existing parser and writer. Preserve coordinates and connectivity; inferred Tripos types, no new partial charges.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "smiles_to_mol2",
+    "command": "chem smiles-to-mol2",
+    "title": "SMILES to MOL2",
+    "description": "Generate approximate 3D MOL2 coordinates and Gasteiger charges (when supported) with sci-form on Toolardo servers. Guest mode accepts one SMILES string only; keyed mode supports uploaded SMILES-lines files.",
+    "arguments": {
+      "smiles": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "input": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "seed": {
+        "type": "int",
+        "required": false,
+        "default": 42
+      }
+    }
+  },
+  {
+    "name": "spectra_predictor",
+    "command": "chem spectra",
+    "title": "FTIR, UV-Vis & NMR Spectra Predictor",
+    "description": "Predict approximate FTIR (UFF), UV-Vis (sTDA), and 1H/13C NMR using the same sci-form WASM engine as the website. Screening/teaching only; not experimental or validated high-level spectra.",
+    "arguments": {
+      "smiles": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "seed": {
+        "type": "int",
+        "required": false,
+        "default": 42
+      }
+    }
+  },
+  {
+    "name": "csv_diff",
+    "command": "data csv-diff",
+    "title": "CSV Diff",
+    "description": "Compare CSV files by row index or unique key column; report added, removed and changed rows and changed columns.",
+    "arguments": {
+      "before": {
+        "type": "str",
+        "required": true
+      },
+      "after": {
+        "type": "str",
+        "required": true
+      },
+      "key": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "delimiter": {
+        "type": "str",
+        "required": false,
+        "default": ","
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "max_changes": {
+        "type": "int",
+        "required": false,
+        "default": 10000
+      }
+    }
+  },
+  {
+    "name": "excel_data_cleaner",
+    "command": "data excel-clean",
+    "title": "Excel Data Cleaner",
+    "description": "Clean one spreadsheet sheet: trim strings, optionally convert numeric text, remove empty and duplicate rows. Save a new XLSX; other sheets remain present. Formulas are preserved, but row deletion may affect references.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "sheet": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "trim": {
+        "type": "bool",
+        "required": false,
+        "default": true
+      },
+      "numbers": {
+        "type": "bool",
+        "required": false,
+        "default": false
+      },
+      "empty": {
+        "type": "bool",
+        "required": false,
+        "default": true
+      },
+      "dupes": {
+        "type": "bool",
+        "required": false,
+        "default": true
+      }
+    }
+  },
+  {
+    "name": "json_diff",
+    "command": "data json-diff",
+    "title": "JSON Diff",
+    "description": "Compare two UTF-8 JSON files structurally, ignoring object key ordering. Save a complete bounded JSON diff; no source files changed.",
+    "arguments": {
+      "before": {
+        "type": "str",
+        "required": true
+      },
+      "after": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "max_changes": {
+        "type": "int",
+        "required": false,
+        "default": 10000
+      }
+    }
+  },
+  {
+    "name": "sqlite_query",
+    "command": "data sqlite",
+    "title": "SQLite Database Studio",
+    "description": "Inspect a SQLite file schema or execute a read-only query, with bounded output. Input database is never overwritten. No SQL dump execution or extension loading.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "query": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "limit": {
+        "type": "int",
+        "required": false,
+        "default": 1000
+      },
+      "format": {
+        "type": "str",
+        "required": false,
+        "default": "json",
+        "choices": [
+          "json",
+          "csv"
+        ]
+      }
+    }
+  },
+  {
+    "name": "document_to_markdown",
+    "command": "docs markdown",
+    "title": "Document to Markdown",
+    "description": "Convert uploaded PDF, DOCX, PPTX, XLSX, XLS, ODS, EPUB, HTML, CSV, TSV, JSON, XML, TXT or MD to Markdown on Toolardo servers. OCR image-only PDF pages; extraction is not guaranteed layout-faithful.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "ocr_scans": {
+        "type": "bool",
+        "required": false,
+        "default": true
+      }
+    }
+  },
+  {
+    "name": "duplicate_file_finder",
+    "command": "files duplicates",
+    "title": "Duplicate File Finder",
+    "description": "Read-only exact duplicate finder: size grouping, SHA-256, final byte comparison. No deletion or renaming. Ignores symlinks.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "max_files": {
+        "type": "int",
+        "required": false,
+        "default": 20000
+      }
+    }
+  },
+  {
+    "name": "privacy_scan",
+    "command": "files privacy",
+    "title": "Universal File Privacy Scanner",
+    "description": "Passive server-side scan of uploaded files: filename risks, EXIF/GPS, PDF and supported Office metadata. Indicators only; do not send confidential data. Directory inputs scan bounded regular files.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "image_compressor",
+    "command": "image compress",
+    "title": "Image Compressor",
+    "description": "Compress or resize an uploaded image on Toolardo servers. JPEG, PNG and WebP outputs. EXIF orientation respected; metadata omitted; animated files rejected.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "format": {
+        "type": "str",
+        "required": false,
+        "default": "webp",
+        "choices": [
+          "jpeg",
+          "png",
+          "webp"
+        ]
+      },
+      "quality": {
+        "type": "int",
+        "required": false,
+        "default": 80
+      },
+      "max_width": {
+        "type": "int",
+        "required": false,
+        "default": 1920
+      },
+      "max_height": {
+        "type": "int",
+        "required": false,
+        "default": 1920
+      }
+    }
+  },
+  {
+    "name": "apache_log_analyzer",
+    "command": "logs analyze",
+    "title": "Apache Access Log & Visitor Analyzer",
+    "description": "Analyze uploaded Apache combined logs (plain/gzip/TAR) for bot and AI-agent traffic and visitor estimates. Optional uploaded DB-IP CSV(.gz); no raw visitor IPs returned. Use sanitized logs.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "bot_404_threshold": {
+        "type": "int",
+        "required": false,
+        "default": 3
+      },
+      "country_db": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "compress_pdf",
+    "command": "pdf compress",
+    "title": "Compress PDF",
+    "description": "Compress PDF losslessly with content-stream optimization (default), or explicitly rasterize page images at chosen DPI/quality. Raster mode destroys original searchable text, vector content, forms and signatures.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "mode": {
+        "type": "str",
+        "required": false,
+        "default": "lossless",
+        "choices": [
+          "lossless",
+          "raster"
+        ]
+      },
+      "dpi": {
+        "type": "int",
+        "required": false,
+        "default": 120
+      },
+      "quality": {
+        "type": "int",
+        "required": false,
+        "default": 70
+      }
+    }
+  },
+  {
+    "name": "merge_pdf",
+    "command": "pdf merge",
+    "title": "Merge PDF",
+    "description": "Merge two or more local PDFs in supplied order into a new PDF. No input file is overwritten; encrypted files unsupported.",
+    "arguments": {
+      "inputs": {
+        "type": "list",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "ocr_pdf",
+    "command": "pdf ocr",
+    "title": "OCR2PDF-RAPID (native PP-OCRv6)",
+    "description": "Run PP-OCRv6 via native ONNX on Toolardo servers. Preserve embedded text unless force=true; export TXT, positioned JSON and optional raster searchable PDF. Remote CPU only, one thread; no checkpoints.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "json_output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "searchable_pdf": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "pages": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "dpi": {
+        "type": "int",
+        "required": false,
+        "default": 150
+      },
+      "force": {
+        "type": "bool",
+        "required": false,
+        "default": false
+      },
+      "backend": {
+        "type": "str",
+        "required": false,
+        "default": "cpu",
+        "choices": [
+          "cpu",
+          "auto",
+          "cuda"
+        ]
+      },
+      "threads": {
+        "type": "int",
+        "required": false,
+        "default": 1
+      },
+      "checkpoint": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "pdf_security",
+    "command": "pdf security",
+    "title": "PDF Security Analyzer",
+    "description": "Inspect PDF objects and bounded decoded streams for suspicious active-content signals without rendering or executing the document. Not a malware verdict.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "split_pdf",
+    "command": "pdf split",
+    "title": "Split PDF",
+    "description": "Split selected pages into chunks (default one page each) and save a ZIP of individual PDFs. Accept page ranges such as 1-3,5.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "pages": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "chunk_size": {
+        "type": "int",
+        "required": false,
+        "default": 1
+      }
+    }
+  },
+  {
+    "name": "pdf_to_excel",
+    "command": "pdf to-excel",
+    "title": "PDF to Excel",
+    "description": "Extract digital PDF tables into XLSX; use server-side PP-OCRv6 for scanned pages with heuristic reconstruction. Review scanned and complex tables.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "pages": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "ocr_scans": {
+        "type": "bool",
+        "required": false,
+        "default": true
+      },
+      "dpi": {
+        "type": "int",
+        "required": false,
+        "default": 150
+      }
+    }
+  },
+  {
+    "name": "repo_analyze",
+    "command": "repo analyze",
+    "title": "Repository Architecture Analyzer",
+    "description": "Analyze an uploaded folder or ZIP statically, reporting stacks, manifests, entry points, dependency groups and Mermaid. Never executes repository code. Review files before uploading; omit secrets and dependencies.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      }
+    }
+  },
+  {
+    "name": "citation_doi_checker",
+    "command": "research citations",
+    "title": "Citation DOI Checker",
+    "description": "Extract DOI names from uploaded UTF-8 bibliographies. Remote network DOI verification is disabled; DOI extraction does not validate claims.",
+    "arguments": {
+      "input": {
+        "type": "str",
+        "required": true
+      },
+      "output": {
+        "type": "str",
+        "required": false,
+        "default": ""
+      },
+      "verify": {
+        "type": "bool",
+        "required": false,
+        "default": false
+      }
+    }
+  }
+]
