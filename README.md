@@ -7,13 +7,13 @@ Toolardo is a remote command-line toolbox for AI agents and developers: process 
 ## Install and run
 
 ```sh
-python -m pip install git+https://github.com/toolardocom/toolardo-agent.git
+python -m pip install git+https://github.com/toolardocom/toolardo-agent.git@0d688512b5ebec8cb62657c953c713f383cf1df7
 toolardo --version
 toolardo account
 toolardo list
 ```
 
-For an isolated installation, clone the repository and install with `python -m pip install .` in a virtual environment. You can also install the [agent skill](https://skills.sh/toolardocom/toolardo-agent/toolardo):
+Inspect the pinned source and authorize software installation first. For an isolated installation, clone the repository and install with `python -m pip install .` in a virtual environment. You can also install the [agent skill](https://skills.sh/toolardocom/toolardo-agent/toolardo):
 
 ```sh
 npx skills add toolardocom/toolardo-agent --skill toolardo
