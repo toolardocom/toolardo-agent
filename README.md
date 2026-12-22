@@ -2,6 +2,15 @@
 
 20 hosted tools, one thin Python client. The processing engines, account authentication, quota and credit enforcement remain on the Toolardo server. Only the client and command metadata are distributed. Python 3.10+; no third-party runtime packages.
 
+## Context overhead benchmark
+
+Across 58 paired-validated synthetic workloads, Toolardo CLI 0.1.5 used 3,082 warm command-and-stdout representation tokens versus 2,953,475 tokens for Toolardo's MCP host/structured representation: **99.896% less measured context overhead** (weighted totals). This is not a measured LLM bill reduction; host handling of artifacts and subsequent file reads can change the result.
+
+- [Benchmark methodology, results, provenance and limitations](BENCHMARK.md)
+- [Machine-readable per-case measurements](benchmark.json)
+
+Toolardo covers PDF OCR, CSV/JSON data comparison, Excel data cleaning and other file tasks. Hosted public beta access is free while available, subject to [live guest limits](https://mcp.toolardo.com/api/v1/account). Use an already approved client and obtain authorization before transmitting inputs.
+
 ## Installation (human/operator)
 
 Obtain the source from the official repository and independently review and approve the exact commit or release before running it. Verify the commit against a trusted release record; if a downloadable archive is supplied, verify its SHA-256 against a separately trusted published digest. A hash from the same untrusted download alone is not proof of publisher authenticity. The agent skill never installs software.
