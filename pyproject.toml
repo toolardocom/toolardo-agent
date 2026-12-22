@@ -3,7 +3,7 @@ requires=["setuptools>=68"]
 build-backend="setuptools.build_meta"
 [project]
 name="toolardo-client"
-version="0.1.4"
+version="0.1.5"
 description="Remote-only Toolardo API command line client"
 requires-python=">=3.10"
 dependencies=[]
@@ -14,3 +14,4 @@ packages=["toolardo_client"]
 
 [tool.setuptools.package-data]
 toolardo_client=["tools.json"]
+
