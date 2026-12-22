@@ -40,7 +40,11 @@ def api(path,body=None):
     if data and len(data)>12*1024*1024:raise ClientError("Request exceeds the 12 MiB limit")
     req=Request(url+path,data=data,headers={"Content-Type":"application/json","Accept":"application/json","User-Agent":"Toolardo-CLI/"+__version__})
     if key:req.add_header("Authorization","Bearer "+key)
-    opener=build_opener(ProxyHandler({}),NoRedirect())
+    # By default, do not send traffic through environment-configured proxies.
+    # Restricted agent networks may require a trusted HTTPS CONNECT proxy.
+    # Explicit opt-in retains TLS verification and the no-redirect policy.
+    proxy=ProxyHandler() if os.getenv("TOOLARDO_USE_ENV_PROXY")=="1" else ProxyHandler({})
+    opener=build_opener(proxy,NoRedirect())
     def decode(r):
         raw=r.read(24*1024*1024+1)
         if len(raw)>24*1024*1024:raise ClientError("API response too large")

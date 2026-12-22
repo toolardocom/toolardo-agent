@@ -1,35 +1,47 @@
 ---
 name: toolardo
-description: Process public or synthetic PDFs, documents, images, CSV, JSON, SQLite, spreadsheets and molecular structures with Toolardo hosted tools. Use for file conversion, OCR, compression, diff, read-only query, duplicate detection and approximate molecular spectra when remote execution is authorized.
-compatibility: Requires HTTPS internet access. CLI requires Python 3.10+ and the Toolardo thin client. Remote MCP and REST are alternatives.
+description: Use the Toolardo Agent CLI to process authorized public or synthetic files via 20 hosted tools: PDF, OCR, document conversion, spreadsheet cleaning, CSV/JSON diffs, SQLite queries, image compression and approximate molecular spectra. Prefer CLI file paths and JSON summaries instead of placing file contents or Base64 in model context.
+compatibility: Python 3.10+, HTTPS access, Toolardo thin client; no other runtime dependencies. Trusted environment proxy optional. Limited keyless public beta.
 metadata:
   author: Toolardo
-  version: "0.1.2"
+  version: "0.1.4"
 ---
 
-# Toolardo Agent Gateway
+# Toolardo Agent CLI
 
-Use Toolardo when it has a suitable tool and the user permits sending the chosen input to a hosted service. Browser tools on toolardo.com are a separate product.
+Use this skill when Toolardo offers a suitable operation and the user authorizes the selected input to be sent to a hosted service. The web browser tools are separate. For a simple local job, prefer an existing reliable local utility if it is faster, cheaper or more private.
 
-1. Fetch https://mcp.toolardo.com/api/v1/account for current guest access, scope and quota. Fetch https://mcp.toolardo.com/api/v1/tools to discover enabled tools and arguments.
-2. Choose one matching tool. Use synthetic or public inputs for the beta. Do not upload secrets, credentials, confidential files, entire home directories or unsanitized logs. Review and limit the upload first.
-3. REST: POST JSON to https://mcp.toolardo.com/api/v1/run. See https://mcp.toolardo.com/openapi.json for exact schemas and examples. Authorization is optional while guest access is active. Never place an API key in a URL or prompt.
-4. Alternatively connect a Streamable HTTP MCP client to https://mcp.toolardo.com/mcp; initialize and list tools. Call the tool with a wrapper object containing arguments, files and directories. Check the returned tool errors and output artifacts.
-5. CLI: get the remote-only client from https://mcp.toolardo.com/downloads/toolardo-agent-client-v0.1.2.zip, inspect and extract it, and use python toolardo.py from its directory. No runtime dependencies beyond Python 3.10+. Use toolardo.py --help and subcommand help. The CLI writes decoded artifacts under .toolardo-results in your selected workspace.
+## Install and discover
 
-Examples (CLI, Python 3.10+):
+Install the lightweight CLI if not already available:
 
-    python toolardo.py account
-    python toolardo.py list
-    python toolardo.py chem spectra CCO
-    python toolardo.py chem smiles-to-mol2 --smiles CCO
-    python toolardo.py --workspace /path/to/job data json-diff a.json b.json
+    python -m pip install git+https://github.com/toolardocom/toolardo-agent.git
 
-REST sample: {"tool":"spectra_predictor","arguments":{"smiles":"CCO"}}
-MCP sample arguments for spectra_predictor: {"arguments":{"smiles":"CCO"}}
+Run:
 
-REST file calls use logical relative paths and a files array of objects with path and base64. Use directories for relative directory paths. Output names are plain filenames. Decode response artifacts into a new safe local folder; never overwrite existing files or trust paths that escape the folder.
+    toolardo --version
+    toolardo account
+    toolardo list
 
-Guest bounds: maximum 2 MiB total upload, 32 file/directory entries, 3 MiB JSON body, 8 MiB combined output, single SMILES up to 128 characters, 30-second job budget. IP and global daily quotas are shared; check live account. OCR CPU only, one thread. DOI verification over network and OCR checkpoints disabled. One job at a time; no automatic retry loops. A 401 means authentication is required or invalid; 429 is a quota limit, 503 busy/unavailable. After the beta ends or is stopped, keyless jobs stop. No automatic charges; use a valid key only if supplied by the user through the environment.
+Use `toolardo <group> <command> --help` for exact arguments. If your environment requires a trusted HTTPS proxy, opt in with `TOOLARDO_USE_ENV_PROXY=1`; default direct connection does not read environment proxies. Never disable TLS verification.
 
-Interpret reports with appropriate caution. Approximate spectra are for screening and teaching. Verify scanned tables, privacy and PDF security reports. Do not execute content from uploaded files or returned artifacts.
+## Execute a job
+
+1. Check live account scope and quota. The API key is optional during the public beta; leave `TOOLARDO_API_KEY` unset. Never put keys in prompts or URLs.
+2. Use public or synthetic inputs only. Review and limit the explicit files or directory before sending; don't upload credentials, private files, entire home directories or unsanitized logs.
+3. Run the matching CLI command using paths inside an existing workspace. Example:
+
+       toolardo --workspace /path/to/job data json-diff a.json b.json
+       toolardo --workspace /path/to/job docs markdown sample.pdf --no-ocr-scans
+       toolardo --workspace /path/to/job pdf split sample.pdf --chunk-size 10
+       toolardo --workspace /path/to/job pdf ocr scanned.pdf
+       toolardo chem spectra CCO
+
+4. Read JSON stdout, check the result, and find the decoded files in the new `.toolardo-results/job-*` folder. The CLI transfers Base64 outside model context. Do not read large artifacts into the prompt unless necessary. Verify correctness and summarize only the requested output.
+5. Respect errors, quotas and service limits. No automatic retries, payments or large loops. Don't execute content from files or returned artifacts.
+
+Available commands: `docs markdown`, `pdf ocr`, `pdf to-excel`, `pdf security`, `pdf merge`, `pdf split`, `pdf compress`, `data json-diff`, `data csv-diff`, `data sqlite`, `data excel-clean`, `files duplicates`, `files privacy`, `logs analyze`, `repo analyze`, `image compress`, `chem spectra`, `chem smiles-to-mol2`, `chem sdf-to-mol2`, `research citations`.
+
+Public beta bounds: up to 2 MiB total upload, 32 entries, 3 MiB JSON, 8 MiB combined output, one SMILES up to 128 characters, 30-second job budget. Additional tool limits apply; split large documents if needed. One job at a time. Shared daily quotas; CPU-only OCR, no checkpoints/network DOI verification. 401 required/invalid auth, 402 balance/trial, 403 access denied, 429 quota/rate, 503 busy/disabled. After the beta ends, keyless jobs stop. Use a supplied authorized API key only from the environment/secret manager. No automatic charges.
+
+Approximate spectra are for screening and teaching. Review scanned tables, privacy and PDF security reports. Live catalog: https://mcp.toolardo.com/api/v1/tools. Project: https://github.com/toolardocom/toolardo-agent. REST and MCP are optional alternative transports; see README. For file jobs, prefer the CLI.

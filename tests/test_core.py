@@ -47,6 +47,15 @@ class ClientCoreTests(unittest.TestCase):
                 cli.save_results(root,{"artifacts":[{"path":"out/../escape","base64":"YWJj"}]})
             self.assertFalse((root/"escape").exists())
 
+    def test_opt_in_env_proxy(self):
+        for opt,expected in (("",({},)),("1",())):
+            with self.subTest(opt=opt), patch.dict(os.environ,{"TOOLARDO_USE_ENV_PROXY":opt,"TOOLARDO_API_KEY":"","TOOLARDO_API_URL":"https://mcp.toolardo.com/api/v1"}), patch.object(cli,"ProxyHandler") as proxy, patch.object(cli,"build_opener") as build:
+                response=build.return_value.open.return_value.__enter__.return_value
+                response.read.return_value=b'{"ok":true}'
+                self.assertEqual(cli.api("/account"),{"ok":True})
+                proxy.assert_called_once_with(*expected)
+                self.assertIsInstance(build.call_args.args[1],cli.NoRedirect)
+
     def test_no_upload_when_guest_quota_exhausted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve();(root/"a.json").write_text('{}');(root/"b.json").write_text('{}')

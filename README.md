@@ -1,55 +1,60 @@
-# Toolardo CLI · public beta 0.1.3
+# Toolardo Agent CLI
 
-Use Python 3.10+ with the standard library. The remote API runs on Toolardo.
-During the operator's public beta window, leave TOOLARDO_API_KEY unset to try
-the service without signing up for an account. Never share tokens in prompts.
+**20 hosted tools. One command. No SDK, API key or signup needed during the public beta.**
 
-    python toolardo.py account
-    python toolardo.py list
-    python toolardo.py chem spectra CCO
-    python toolardo.py chem smiles-to-mol2 --smiles CCO
-    python toolardo.py --workspace /path/to/job data json-diff a.json b.json
+Toolardo is a remote command-line toolbox for AI agents and developers: process PDFs, documents, spreadsheets, datasets, images and molecular structures without installing separate processing engines. The lightweight client runs on Python 3.10+ (standard library only). It sends explicitly selected inputs over HTTPS, saves output files locally, and prints JSON summaries with artifact paths. The model does not need to put file contents or Base64 blobs into its prompt. Actual token savings depend on the agent and its alternatives; simple jobs may be cheaper locally.
 
-Install the thin client from this public GitHub repository:
+## Install and run
 
-    python -m pip install git+https://github.com/toolardocom/toolardo-agent.git
+```sh
+python -m pip install git+https://github.com/toolardocom/toolardo-agent.git
+toolardo --version
+toolardo account
+toolardo list
+```
 
-Or clone this repository and install with python -m pip install .
-The installed command is toolardo. Use a subcommand with --help for details.
+For an isolated installation, clone the repository and install with `python -m pip install .` in a virtual environment. You can also install the [agent skill](https://skills.sh/toolardocom/toolardo-agent/toolardo):
 
-Run the offline tests with `python -m unittest discover -s tests -v`. The optional live test uses one beta job and only synthetic inputs; set `TOOLARDO_RUN_LIVE_TESTS=1` to enable it.
+```sh
+npx skills add toolardocom/toolardo-agent --skill toolardo
+```
 
-Discovery: https://mcp.toolardo.com/api/v1/tools
-Quota: https://mcp.toolardo.com/api/v1/account
-MCP: https://mcp.toolardo.com/mcp (Streamable HTTP, JSON response)
-Execution: POST https://mcp.toolardo.com/api/v1/run with Content-Type application/json
+Try these commands with public or synthetic files inside the selected workspace. Use command-specific `--help` for details.
 
-    {"tool":"spectra_predictor","arguments":{"smiles":"CCO"}}
+```sh
+toolardo data json-diff examples/before.json examples/after.json
+toolardo docs markdown sample.pdf --no-ocr-scans
+toolardo pdf split sample.pdf --chunk-size 10
+toolardo pdf ocr scanned.pdf
+toolardo chem spectra CCO
+toolardo chem smiles-to-mol2 --smiles CCO
+```
 
-For MCP use the named tool with a wrapper object containing arguments, files and directories; omit tool. See https://mcp.toolardo.com/openapi.json for REST request shapes.
-For REST or MCP file tools, use logical relative paths and a files array of
-objects with path and base64 fields. The CLI handles upload/download automatically.
+The first example requires the repository's examples/ directory; the other file examples require your own authorized sample files. Use `toolardo --workspace /path/to/job ...` to select an existing directory. CLI summaries contain artifact paths; the files are saved in a new `.toolardo-results/job-*` folder. Read only the necessary result fields. Never paste raw artifact data into a prompt.
 
-## Important
+## 20 tools
 
-- Explicit files, selected directory trees, chemical structures and arguments
-  are sent over HTTPS to Toolardo. Use public or synthetic samples only.
-  Review directory contents before uploading. Skip private data and secrets.
-- Outputs go to a new .toolardo-results/job-* folder inside the workspace.
-  Review calculated spectra and reports before relying on them. JSON stdout
-  contains the summary and local result paths. No automatic retries.
-- Guest beta can be restricted to the two fileless SMILES commands. In full
-  mode each guest call accepts at most 2 MiB of uploaded data and 32 entries,
-  a 3 MiB request body and a 30-second worker budget. Use short SMILES (128
-  characters or fewer). No batch SMILES upload in guest mode. 8 MiB results.
-  The service accepts one job at a time during this beta. Daily usage limits
-  apply to shared IPs and globally and reset at 00:00 UTC. A pseudonymous
-  day/address tag is used for metering, no signup is needed. Shared addresses
-  can use the same quota. No automated payments.
-- Requests without a key stop working once the operator closes the campaign
-  or it expires. For an individual account, configure TOOLARDO_API_KEY through
-  your environment or a secret manager. Its own quota, trial and credit rules
-  apply. Remove the variable for guest access. Invalid keys are rejected.
-- HTTP 401: key required/invalid. 402: private trial or balance issue.
-  403: access or scope denied. 429: quota reached. 503: busy or disabled.
-- Copyright Toolardo. The hosted API remains under Toolardo operator control. No open-source license for the processing engines is granted.
+| Category | Commands |
+|---|---|
+| Documents & PDF | `docs markdown`, `pdf ocr`, `pdf to-excel`, `pdf security`, `pdf merge`, `pdf split`, `pdf compress` |
+| Data & files | `data json-diff`, `data csv-diff`, `data sqlite`, `data excel-clean`, `files duplicates`, `files privacy`, `logs analyze` |
+| Development & images | `repo analyze`, `image compress` |
+| Science | `chem spectra`, `chem smiles-to-mol2`, `chem sdf-to-mol2`, `research citations` |
+
+The live catalog and account status are authoritative: [tools](https://mcp.toolardo.com/api/v1/tools), [account](https://mcp.toolardo.com/api/v1/account).
+
+## Network and safety
+
+- The hosted tools are distinct from the browser-local tools on [Toolardo.com](https://toolardo.com/). Explicit files, selected directories, structures and arguments are transmitted to Toolardo. During beta, use only public or synthetic inputs and authorize the remote transmission. Do not upload credentials, sensitive documents, entire home directories or unsanitized logs.
+- The client disables environment proxies by default. On an agent network that requires a trusted proxy, explicitly set `TOOLARDO_USE_ENV_PROXY=1` and configure the environment's HTTPS proxy. TLS verification and no redirects still apply. Don't route confidential data or keys through an untrusted proxy.
+- Guest beta is limited and temporary. Leave `TOOLARDO_API_KEY` unset for keyless access. If full guest scope is enabled, each job accepts up to 2 MiB uploaded data, 32 entries, a 3 MiB request body and a 30-second worker budget; results up to 8 MiB. More restrictive tool limits may apply. Split large PDFs into smaller batches if needed. Guest SMILES is limited to 128 characters, one molecule per job. OCR is CPU-only in beta; no checkpoints or network DOI verification. Check the actual account scope and quota; the beta accepts one job at a time.
+- Daily quotas are shared by IP and globally and reset at 00:00 UTC. A pseudonymous day/address tag is used for metering. No automated charges or retries. No signup is needed in public beta; it can end or be closed by the operator. After beta, an authorized individual API key can be set via the environment or secret manager for its trial, quota and credit rules; do not put keys in prompts or URLs.
+- A 401 indicates required/invalid authentication; 402 a trial or balance issue; 403 access restriction; 429 quota/rate limit; 503 busy/disabled. Review all output, especially scanned tables, approximate spectra, PDF security and privacy reports.
+
+## Developer access and tests
+
+The CLI uses the hosted REST API at `https://mcp.toolardo.com/api/v1`. [OpenAPI](https://mcp.toolardo.com/openapi.json). MCP is supported as an alternative for clients requiring it at `https://mcp.toolardo.com/mcp`, but the CLI is recommended for file workflows because it materializes artifacts without exposing Base64 to model context.
+
+Run `python -m unittest discover -s tests -v`. Set `TOOLARDO_RUN_LIVE_TESTS=1` for one real hosted JSON diff test with synthetic data; check quota first.
+
+Copyright Toolardo. Thin client only; no open-source license for the hosted processing engines is granted.
