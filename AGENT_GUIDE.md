@@ -1,5 +1,7 @@
 # Toolardo CLI — AI agent integration manual (0.2.0rc2)
 
+**Quickest setup:** [Download the universal Agent Skill ZIP](Toolardo-Agent-Skill.zip?raw=true), upload it to a supported skill host or attach it to a code-enabled chat, and ask for your task. This package embeds the thin client and a ranked tool finder, so no Python package installation is required. See the [three-step quickstart](README.md). The detailed standalone CLI instructions below are for developers and terminal-enabled agents.
+
 Use Toolardo as a callable processing engine for PDFs, OCR, spreadsheets, structured data, images, media, scientific calculations and other supported jobs. Any AI agent that can run a Python command, read selected files and make authorized HTTPS requests can use the same thin client. No MCP server is required for CLI use.
 
 **Official links:** [Toolardo](https://toolardo.com) · [Hosted gateway](https://mcp.toolardo.com) · [Live V2 catalog](https://mcp.toolardo.com/api/v2/tools) · [Download the beta ZIP](releases/v0.2.0rc2/Toolardo-CLI-v0.2.0rc2-PUBLIC-BETA.zip?raw=true) · [Release validation notes](releases/v0.2.0rc2/RELEASE_NOTES.md).

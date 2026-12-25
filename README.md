@@ -1,88 +1,61 @@
-# Toolardo Agent CLI — 0.2.0rc2 Public Beta
+# Toolardo — 530 tools for AI agents
 
-**530 enabled hosted tool catalog entries** as verified on 25 December 2026. One dependency-free Python transport client for terminal-enabled AI agents and human operators. The processing engines remain on Toolardo's server. Availability and pricing are server-controlled; as checked at publication V2 was paid mode with guest access disabled.
+**Give your AI assistant real PDF, Excel, OCR, data, image, media and scientific processing tools.** One model-independent Agent Skill, one Python client, no private engine code.
 
-- **[Download Toolardo CLI 0.2.0rc2 (ZIP)](releases/v0.2.0rc2/Toolardo-CLI-v0.2.0rc2-PUBLIC-BETA.zip?raw=true)**
-- **[AI agent integration manual — ChatGPT/Codex, Claude, Gemini, Kimi, DeepSeek and other models](AGENT_GUIDE.md)**
-- [Release notes and verification scope](releases/v0.2.0rc2/RELEASE_NOTES.md) · [Client source and wheel](releases/v0.2.0rc2/)
-- [Live tools catalog](https://mcp.toolardo.com/api/v2/tools) · [Toolardo website](https://toolardo.com)
+## [⬇ Download Toolardo Agent Skill (ZIP)](https://github.com/toolardocom/toolardo-agent/raw/refs/heads/main/Toolardo-Agent-Skill.zip)
 
-SHA-256 of the supplied ZIP: `76159d6a7034fe54abe04aadd1cca6758d021b12c89ed717fe02725ec5efc28d`.
+### Use Toolardo in 3 steps
 
-Extract the ZIP, review the source, and run `python3 toolardo.py --version` followed by `python3 toolardo.py paid list --query pdf`. Read the manual before submitting files or credits. The current V2 release is kept in a versioned directory so the legacy client and integrations are not broken. Public beta means release status, not necessarily free or anonymous access. No remote data transfer without user authorization.
+1. **Download the ZIP** above.
+2. **Add it to your AI assistant** as an Agent Skill, or attach it to a code-enabled chat.
+3. **Ask for your task in normal language.** For example: "Use Toolardo to convert this PDF into an Excel spreadsheet."
 
----
+Your AI assistant discovers the correct tool, checks whether it is available, asks for permission to send the selected file to Toolardo, runs it, and returns the result. You do not need to know tool names or write JSON.
 
-## Legacy Toolardo Agent CLI 0.1.5 (V1)
+| Your AI assistant | Start here |
+| --- | --- |
+| **Claude** | [Plugins / Skills](https://claude.ai/plugins) → Add → Upload plugin (or Customize → Skills → Upload a skill). Choose the ZIP, enable it, then ask for a task. |
+| **ChatGPT / Codex** | In a ChatGPT code-enabled workspace, attach the ZIP and use the prompt below. In Codex, extract it and use the included Agent Skill from a permitted workspace. |
+| **Gemini / Gemini CLI** | Attach the ZIP to a Python-capable agent workspace, or extract it in a terminal-capable Gemini agent's project. Use the same prompt below. |
+| **Kimi / Kimi Code** | Use the ZIP in a code-enabled workspace, or extract into a Kimi Code project and tell the agent to read its SKILL.md. |
+| **DeepSeek, Grok, Qwen, Mistral, Llama, and others** | Use the ZIP in any host that supports Python execution, selected files and approved HTTPS access. If a model is available only through an API, its host agent must execute the bundled client. |
 
-20 hosted tools, one thin Python client. The processing engines, account authentication, quota and credit enforcement remain on the Toolardo server. Only the client and command metadata are distributed. Python 3.10+; no third-party runtime packages.
+**One ZIP works across supported execution environments.** A plain text-only chat cannot run Python. Not every web-chat product/plan permits remote HTTPS or arbitrary attachments. If network access is blocked, use a supported terminal agent or approved connector; do not bypass restrictions. Toolardo is not automatically installed in every assistant or search result. [Claude skill instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [Detailed setup for all agents](AGENT_GUIDE.md).
 
-## Context overhead benchmark
+### Copy this prompt into any compatible AI chat
 
-Across 58 paired-validated synthetic workloads, Toolardo CLI 0.1.5 used 3,082 warm command-and-stdout representation tokens versus 2,953,475 tokens for Toolardo's MCP host/structured representation: **99.896% less measured context overhead** (weighted totals). This is not a measured LLM bill reduction; host handling of artifacts and subsequent file reads can change the result.
+> Use Toolardo Agent Skill from the attached ZIP (or the [official repository](https://github.com/toolardocom/toolardo-agent)). Review the bundled SKILL.md and client. Use Python to discover the appropriate live tool. Show me the selected operation, exact inputs and credit cost, and wait for my approval before sending any files to https://mcp.toolardo.com. Then use the bundled client to perform the task and give me the resulting file. Do not install additional packages, reveal credentials, or retry uncertain jobs. If execution or network access is unavailable, tell me.
+>
+> My task: [describe what you want done and attach your input file].
 
-- [Benchmark methodology, results, provenance and limitations](BENCHMARK.md)
-- [Machine-readable per-case measurements](benchmark.json)
+### Examples of what you can ask
 
-Toolardo covers PDF OCR, CSV/JSON data comparison, Excel data cleaning and other file tasks. Hosted public beta access is free while available, subject to [live guest limits](https://mcp.toolardo.com/api/v1/account). Use an already approved client and obtain authorization before transmitting inputs.
+- Convert a digital PDF invoice to an editable Excel table.
+- Remove duplicate rows from a spreadsheet or compare two CSVs.
+- Compress or split a PDF. OCR a scanned PDF.
+- Filter lines using grep or use awk-like field processing.
+- Convert a SMILES molecule to MOL2.
+- Discover other supported tools using plain-language search.
 
-## Installation (human/operator)
+The bundled discovery helper returns a **small ranked list** using names, titles, synonyms, conversion direction and typo tolerance; the agent checks the exact tool schema before running it.
 
-Obtain the source from the official repository and independently review and approve the exact commit or release before running it. Verify the commit against a trusted release record; if a downloadable archive is supplied, verify its SHA-256 against a separately trusted published digest. A hash from the same untrusted download alone is not proof of publisher authenticity. The agent skill never installs software.
+## Live service and access
 
-From a reviewed local checkout, run the client directly with Python (no package download or installation required):
+[Browse live catalog](https://mcp.toolardo.com/api/v2/tools) · [Toolardo.com](https://toolardo.com)
 
-    python toolardo.py --version
-    python toolardo.py list
-    python toolardo.py pdf compress --help
+**530 enabled catalog entries were independently confirmed.** On 25 December 2026 the catalog returned free mode with 0-credit costs but anonymous access was still disabled during the management-panel update. Availability, account requirements, credits and quota are server-controlled and may change. Anonymous use is available only when the live guest setting permits it; a private API key may otherwise be required. No confidential files without appropriate authorization.
 
-Or, in a virtual environment that already has the required local build tools, an operator can install from the reviewed checkout using `python -m pip install --no-index --no-deps --no-build-isolation .`. This supplies the `toolardo` command. Do not auto-install dependencies or run remote installers. The public skill expects an already approved CLI 0.1.5+.
+The skill calls the hosted service; processing is remote, not local. Only the approved data is transmitted over HTTPS and results are saved in the calling environment. Private processing engines remain on the server.
 
-## Commands
+## Developer downloads
 
-| Category | Commands |
-|---|---|
-| Documents & PDF | `docs markdown`, `pdf ocr`, `pdf to-excel`, `pdf security`, `pdf merge`, `pdf split`, `pdf compress` |
-| Data & files | `data json-diff`, `data csv-diff`, `data sqlite`, `data excel-clean`, `files duplicates`, `files privacy`, `logs analyze` |
-| Development & images | `repo analyze`, `image compress` |
-| Science | `chem spectra`, `chem smiles-to-mol2`, `chem sdf-to-mol2`, `research citations` |
+- [Agent Skill source](skills/toolardo-agent/) · [Direct skill ZIP](Toolardo-Agent-Skill.zip?raw=true)
+- [Standalone CLI ZIP](releases/v0.2.0rc2/Toolardo-CLI-v0.2.0rc2-PUBLIC-BETA.zip?raw=true) · [0.2.0rc2 release files](releases/v0.2.0rc2/)
+- [Full integration manual](AGENT_GUIDE.md) · [Legacy V1 guide](V1_GUIDE.md)
+- [Benchmark methodology](BENCHMARK.md) · [Machine-readable benchmark](benchmark.json)
 
-Examples using public or synthetic inputs whose transmission is authorized:
+Skill ZIP SHA-256: `52c8b55491fcb177fb58e1ecb2b0ec3df2843b3eed02f97b89d3f62e6a029738`.
 
-    toolardo --allow-remote data json-diff examples/before.json examples/after.json
-    toolardo --allow-remote docs markdown sample.pdf --no-ocr-scans
-    toolardo --allow-remote pdf split sample.pdf --chunk-size 10
-    toolardo --allow-remote chem spectra CCO
-    toolardo --allow-remote --allow-directory repo analyze public-repo
+The historical 0.1.5 benchmark measured 99.896% less command/response representation context overhead across 58 paired synthetic cases. It was not a measured LLM-billing reduction or benchmark of all 530 tools. The skill format and local discovery checks were validated; individual vendor execution environments and live conversions require their own acceptance tests.
 
-Global options precede the command group. Use `--workspace /path/to/job` to select an existing directory. A directory input must be an explicitly selected subdirectory (not the workspace itself). Review every input first; directory filters are not a complete secret scanner.
-
-`toolardo list` is offline and returns command names, not live availability. `toolardo list --live` stores the full current catalog on disk. `toolardo account` returns selected account/quota fields. The server remains authoritative.
-
-## Compact result contract
-
-Default stdout contains only client-generated JSON, e.g.:
-
-    {"ok":true,"result_file":".toolardo-results/job-example/result.json","artifact_count":1,"artifact_bytes":1042}
-
-The manifest contains the full server result, request ID and local artifact paths. The manifest and decoded artifacts are written in a newly created private output directory without overwriting existing files. They are untrusted data and should only be read as needed. No raw server messages, Base64 payloads, extracted documents or arbitrary artifact names are printed on stdout. This is a breaking stdout change from 0.1.4: downstream callers read the manifest at `result_file`. Errors return nonzero status and a compact client-generated error. No automatic retry.
-
-This reduces model-visible context, not necessarily network bytes, processing time or total billed tokens. Real agent token savings require an end-to-end benchmark using the same tasks, model and starting context.
-
-## Network, account and safety
-
-The hosted API endpoint is fixed to `https://mcp.toolardo.com/api/v1`; redirects are refused, HTTPS certificate verification stays enabled and environment proxies are disabled by default. An operator may opt in to a trusted environment proxy using `TOOLARDO_USE_ENV_PROXY=1`. The explicit loopback HTTP test option accepts no API key and is for tests only.
-
-Every calculation requires `--allow-remote` as the user's per-job authorization; directory input also requires `--allow-directory`. These flags are an acknowledgment, not a substitute for informed consent or server-side controls. Use public or synthetic data: remote data retention is not independently verified. Do not submit confidential files, credentials, private repositories, personal data or unsanitized logs. Files go to the hosted service rather than the browser-local tools on toolardo.com.
-
-During keyless beta, if enabled: 2 MiB total upload, 32 entries, 3 MiB request body, max 128-character single SMILES, 30-second worker budget and 8 MiB combined output. More restrictive live server limits may apply. Guest quotas are shared and keyless requests stop when the operator closes beta. Authenticated access uses `TOOLARDO_API_KEY` from a user-configured environment or secret manager. Never put keys in command arguments, URLs or prompts. All credit rules remain server-side, and processing must not be retried automatically.
-
-HTTP 401: invalid/missing authentication; 402: trial or credits; 403: access denied; 429: quota/rate limit; 503: busy/disabled. Approximate spectra are for screening and teaching. Review OCR, tables and security/privacy reports.
-
-## Tests
-
-    python -m unittest discover -s tests -v
-
-Local tests do not consume credits. A live synthetic job is an explicitly opted-in test (`TOOLARDO_RUN_LIVE_TESTS=1`) and may consume quota. Run it only after reviewing the destination and confirming authorization. An actual Skills.sh/Snyk rescan is required to determine the platform's latest verdict.
-
-Copyright Toolardo. Thin client only; no open-source license for the hosted processing engines is granted.
+Copyright Toolardo. Only the transport client and skill are distributed; hosted processing engines remain private.
