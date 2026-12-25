@@ -1,4 +1,19 @@
-# Toolardo Agent CLI 0.1.5
+# Toolardo Agent CLI — 0.2.0rc2 Public Beta
+
+**530 enabled hosted tool catalog entries** as verified on 25 December 2026. One dependency-free Python transport client for terminal-enabled AI agents and human operators. The processing engines remain on Toolardo's server. Availability and pricing are server-controlled; as checked at publication V2 was paid mode with guest access disabled.
+
+- **[Download Toolardo CLI 0.2.0rc2 (ZIP)](releases/v0.2.0rc2/Toolardo-CLI-v0.2.0rc2-PUBLIC-BETA.zip?raw=true)**
+- **[AI agent integration manual — ChatGPT/Codex, Claude, Gemini, Kimi, DeepSeek and other models](AGENT_GUIDE.md)**
+- [Release notes and verification scope](releases/v0.2.0rc2/RELEASE_NOTES.md) · [Client source and wheel](releases/v0.2.0rc2/)
+- [Live tools catalog](https://mcp.toolardo.com/api/v2/tools) · [Toolardo website](https://toolardo.com)
+
+SHA-256 of the supplied ZIP: `76159d6a7034fe54abe04aadd1cca6758d021b12c89ed717fe02725ec5efc28d`.
+
+Extract the ZIP, review the source, and run `python3 toolardo.py --version` followed by `python3 toolardo.py paid list --query pdf`. Read the manual before submitting files or credits. The current V2 release is kept in a versioned directory so the legacy client and integrations are not broken. Public beta means release status, not necessarily free or anonymous access. No remote data transfer without user authorization.
+
+---
+
+## Legacy Toolardo Agent CLI 0.1.5 (V1)
 
 20 hosted tools, one thin Python client. The processing engines, account authentication, quota and credit enforcement remain on the Toolardo server. Only the client and command metadata are distributed. Python 3.10+; no third-party runtime packages.
 
