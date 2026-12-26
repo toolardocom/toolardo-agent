@@ -6,13 +6,13 @@ Use Toolardo's actual public browser tools locally. AutoBridge controls the genu
 
 - [Full v0.2.0a2](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a2): the unchanged AutoBridge binary plus verified Chromium Headless Shell 156.0.8078.159, 202 MB, no separate browser install.
 - [Lite v0.2.0a1](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a1): smaller package for an already working compatible Chrome/Chromium.
-- [Universal Skill](skills/toolardo-agent/SKILL.md) v0.2.2 includes version checks, a pinned publisher key, safe local runtime installation, browser discovery, and signed self-update staging.
+- [Universal Skill](skills/toolardo-agent/SKILL.md) [v0.2.3](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a3) includes Atom-based version checks, a pinned publisher key, safe local runtime installation, browser discovery, and signed self-update staging.
 
 Full was tested on Linux x86_64 / Debian 13 / glibc 2.41. Compatible OS libraries, sandbox permissions and live HTTPS are still necessary. No Windows or macOS binaries are offered; cross-distribution compatibility is not certified.
 
 ### Install via a supported agent skill manager
 
-Install the complete Skill ZIP from the release (not just SKILL.md). Then, from the Skill folder:
+Install the complete Skill ZIP from the signed Skill patch release (not just SKILL.md). Then, from the Skill folder:
 
 ```bash
 python3 scripts/bootstrap.py check

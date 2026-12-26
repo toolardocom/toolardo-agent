@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent.parent
@@ -28,6 +29,7 @@ ROOT = Path(os.environ.get("TOOLARDO_HOME", Path(os.environ.get("XDG_DATA_HOME",
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "toolardo"
 REPO = "https://github.com/toolardocom/toolardo-agent"
 API = "https://api.github.com/repos/toolardocom/toolardo-agent/releases?per_page=20"
+ATOM = REPO + "/releases.atom"
 MANIFEST = "toolardo-release-manifest.json"
 SIGNATURE = MANIFEST + ".sig"
 MAX_ZIP = 1024 * 1024 * 1024
@@ -91,6 +93,8 @@ def validate_manifest(m):
         if not isinstance(obj, dict):
             raise Problem("INVALID_MANIFEST", f"Missing {key} object.")
         version(obj.get("version"))
+        if obj.get("asset_release_tag") is not None:
+            version(obj["asset_release_tag"])
         if key == "runtime" or obj.get("asset") is not None:
             safe_name(obj.get("asset"))
             if not isinstance(obj.get("sha256"), str) or not SHA_RE.fullmatch(obj["sha256"]):
@@ -119,10 +123,10 @@ def ensure_url(url):
     if parsed.scheme != "https" or parsed.hostname not in HOSTS or parsed.username or parsed.password or parsed.port not in (None, 443):
         raise Problem("UNTRUSTED_URL", "Download must use the official HTTPS GitHub release infrastructure.")
 
-def fetch(url, destination, limit, timeout=5):
+def fetch(url, destination, limit, timeout=15):
     ensure_url(url)
     opener = urllib.request.build_opener(StrictRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": "Toolardo-bootstrap/0.2.2", "Accept": "application/vnd.github+json" if url == API else "application/octet-stream"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Toolardo-bootstrap/0.2.3", "Accept": "application/vnd.github+json" if url == API else "application/octet-stream"})
     total = 0
     with opener.open(req, timeout=timeout) as response, Path(destination).open("wb") as out:
         ensure_url(response.geturl())
@@ -271,7 +275,7 @@ def doctor(args):
     return {"status": status, "platform": host, "skill_version": PIN["skill"]["version"], "cli": cli, "browser": browser, "invalid_browser_paths": invalid_browser_paths, "trusted_update_key_present": BUNDLED_PUBLIC_KEY.is_file() or (CONFIG / "update-public.pem").is_file()}
 
 def download_asset(tag, spec, path):
-    fetch(asset_url(tag, spec["asset"]), path, MAX_ZIP, timeout=20)
+    fetch(asset_url(spec.get("asset_release_tag", tag), spec["asset"]), path, MAX_ZIP, timeout=20)
     verified(path, spec["sha256"])
 
 def extract_archive(archive, dest):
@@ -332,11 +336,11 @@ def install_runtime(m, archive, signed_files=None):
             atomic_json(stage / "release.json", m)
         if final.exists():
             existing = json.loads((final / "release.json").read_text())
-            if existing != m:
-                raise Problem("VERSION_CONFLICT", "Installed version has different metadata; publish a new version.")
-            verified(final.joinpath(*relpath(r["executable"]).parts), r["executable_sha256"])
-            if signed_files and signed_manifest(final / "release.json", final / "release.sig") != m:
+            if existing["runtime"] != r:
+                raise Problem("VERSION_CONFLICT", "Installed version has different runtime metadata; publish a new version.")
+            if existing not in TRUSTED_PINS and signed_manifest(final / "release.json", final / "release.sig") != existing:
                 raise Problem("SIGNATURE_INVALID", "Existing release signature is invalid.")
+            verified(final.joinpath(*relpath(r["executable"]).parts), r["executable_sha256"])
             if r.get("browser_executable"):
                 verified(final.joinpath(*relpath(r["browser_executable"]).parts), r["browser_executable_sha256"])
         else:
@@ -344,45 +348,83 @@ def install_runtime(m, archive, signed_files=None):
         atomic_json(ROOT / "active.json", {"runtime": r})
     return {"status": "INSTALLED", "version": r["version"], "path": str(final / r["executable"])}
 
+def discover_release(t):
+    # Public Atom feed includes prereleases and avoids the shared anonymous API quota.
+    try:
+        fetch(ATOM, t / "releases.atom", MAX_META)
+        root = ET.parse(t / "releases.atom").getroot()
+        ns = "{http://www.w3.org/2005/Atom}"
+        tags = []
+        for entry in root.findall(ns + "entry"):
+            for link in entry.findall(ns + "link"):
+                href = link.get("href", "")
+                prefix = REPO + "/releases/tag/"
+                if href.startswith(prefix):
+                    tag = urllib.parse.unquote(href[len(prefix):])
+                    try:
+                        tags.append((version(tag), tag))
+                    except Problem:
+                        pass
+        if tags:
+            return max(tags)[1], None, "atom"
+    except (OSError, ValueError, ET.ParseError, Problem, urllib.error.URLError):
+        pass
+    fetch(API, t / "releases.json", MAX_META)
+    releases = json.loads((t / "releases.json").read_text())
+    candidates = []
+    for release in releases if isinstance(releases, list) else []:
+        if not isinstance(release, dict) or release.get("draft"):
+            continue
+        try:
+            tag = release["tag_name"]
+            candidates.append((version(tag), tag, release))
+        except (Problem, KeyError):
+            continue
+    if not candidates:
+        raise Problem("NO_DISCOVERABLE_RELEASE", "No public release was discovered.")
+    _, tag, latest = max(candidates, key=lambda x: x[0])
+    return tag, {a.get("name") for a in latest.get("assets", []) if isinstance(a, dict)}, "api"
+
 def check_update(args):
     if args.offline:
         return {"status": "UPDATE_CHECK_SKIPPED", "reason": "offline requested", "skill_version": PIN["skill"]["version"]}
     with tempfile.TemporaryDirectory(prefix="toolardo-check-") as temp:
         t = Path(temp)
         try:
-            fetch(API, t / "releases.json", MAX_META)
-            releases = json.loads((t / "releases.json").read_text())
-            candidates = []
-            for release in releases if isinstance(releases, list) else []:
-                if not isinstance(release, dict) or release.get("draft"):
-                    continue
-                try:
-                    tag = release["tag_name"]
-                    candidates.append((version(tag), tag, release))
-                except (Problem, KeyError):
-                    continue
-            if not candidates:
-                return {"status": "NO_DISCOVERABLE_RELEASE"}
-            _, tag, latest = max(candidates, key=lambda x: x[0])
+            tag, assets, source = discover_release(t)
             installed = active()
             current = installed["version"] if installed else PIN["runtime"]["version"]
-            assets = {a.get("name") for a in latest.get("assets", []) if isinstance(a, dict)}
-            if not {MANIFEST, SIGNATURE} <= assets:
-                return {"status": "SIGNED_MANIFEST_NOT_PUBLISHED", "latest_tag": tag, "runtime_version": current, "skill_version": PIN["skill"]["version"]}
+            if assets is not None and not {MANIFEST, SIGNATURE} <= assets:
+                return {"status": "SIGNED_MANIFEST_NOT_PUBLISHED", "latest_tag": tag, "runtime_version": current, "skill_version": PIN["skill"]["version"], "source": source}
             key = trust_key(args.trusted_key)
-            fetch(asset_url(tag, MANIFEST), t / MANIFEST, MAX_META)
-            fetch(asset_url(tag, SIGNATURE), t / SIGNATURE, MAX_META)
-            m = signed_manifest(t / MANIFEST, t / SIGNATURE, key)
-            if m["release_tag"] != tag:
-                raise Problem("TAG_MISMATCH", "Signed manifest does not match release tag.")
+            cache = ROOT / "updates" / tag
+            m = None
+            # Releases and signed manifests are immutable. Reuse only a verified cache
+            # for the exact newest discovered tag; never trust cached unsigned metadata.
+            try:
+                m = signed_manifest(cache / MANIFEST, cache / SIGNATURE, key)
+                if m["release_tag"] != tag:
+                    m = None
+            except (OSError, ValueError, Problem, subprocess.TimeoutExpired):
+                m = None
+            if m is None:
+                try:
+                    fetch(asset_url(tag, MANIFEST), t / MANIFEST, MAX_META)
+                    fetch(asset_url(tag, SIGNATURE), t / SIGNATURE, MAX_META)
+                except urllib.error.HTTPError as exc:
+                    if exc.code == 404:
+                        return {"status": "SIGNED_MANIFEST_NOT_PUBLISHED", "latest_tag": tag, "source": source}
+                    raise
+                m = signed_manifest(t / MANIFEST, t / SIGNATURE, key)
+                if m["release_tag"] != tag:
+                    raise Problem("TAG_MISMATCH", "Signed manifest does not match release tag.")
+                cache.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(t / MANIFEST, cache / MANIFEST)
+                shutil.copyfile(t / SIGNATURE, cache / SIGNATURE)
             runtime_changed = version(m["runtime"]["version"]) > version(current)
             skill_changed = version(m["skill"]["version"]) > version(PIN["skill"]["version"])
-            cache = ROOT / "updates" / tag
-            cache.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(t / MANIFEST, cache / MANIFEST)
-            shutil.copyfile(t / SIGNATURE, cache / SIGNATURE)
             return {"status": "UPDATE_AVAILABLE" if runtime_changed or skill_changed else "UP_TO_DATE", "runtime_update": runtime_changed, "skill_update": skill_changed,
-                    "latest_runtime": m["runtime"]["version"], "latest_skill": m["skill"]["version"], "manifest": str(cache / MANIFEST), "signature": str(cache / SIGNATURE)}
+                    "latest_runtime": m["runtime"]["version"], "latest_skill": m["skill"]["version"], "source": source, "manifest": str(cache / MANIFEST), "signature": str(cache / SIGNATURE)}
         except Problem as e:
             return {"status": e.code, "message": str(e)}
         except (OSError, ValueError, subprocess.TimeoutExpired, urllib.error.URLError) as e:
