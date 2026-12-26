@@ -1,0 +1,14 @@
+interface:
+  display_name: Toolardo Local AutoBridge
+  short_description: Check updates and run Toolardo web tools locally
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: Use $toolardo-agent to discover and run the appropriate Toolardo
+    browser tool.
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

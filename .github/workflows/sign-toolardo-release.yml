@@ -1,0 +1,59 @@
+name: Sign Toolardo release manifest
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag containing the unsigned manifest and assets
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: sign-toolardo-release
+  cancel-in-progress: false
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Verify assets and sign approved release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          TOOLARDO_RELEASE_SIGNING_KEY: ${{ secrets.TOOLARDO_RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(a[0-9]+|b[0-9]+|rc[0-9]+)?$ ]]
+          test -n "$TOOLARDO_RELEASE_SIGNING_KEY"
+          printf '%s\n' "$TOOLARDO_RELEASE_SIGNING_KEY" > "$work/private.pem"
+          unset TOOLARDO_RELEASE_SIGNING_KEY
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern toolardo-release-manifest.json --dir "$work"
+          python3 - "$work" "$RELEASE_TAG" "$GITHUB_REPOSITORY" <<'PY'
+          import hashlib,json,re,subprocess,sys
+          from pathlib import Path
+          work, tag, repo = Path(sys.argv[1]),sys.argv[2],sys.argv[3]
+          manifest=json.loads((work/"toolardo-release-manifest.json").read_text())
+          if manifest.get("schema")!=1 or manifest.get("release_tag")!=tag:
+              raise SystemExit("Invalid schema or release tag")
+          for component in ("runtime","skill"):
+              item=manifest[component]
+              name,digest=item["asset"],item["sha256"]
+              if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,180}",name) or not re.fullmatch(r"[0-9a-f]{64}",digest):
+                  raise SystemExit("Invalid asset metadata")
+              source_tag=item.get("asset_release_tag",tag)
+              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(a[0-9]+|b[0-9]+|rc[0-9]+)?",source_tag):
+                  raise SystemExit("Invalid signed asset release tag")
+              subprocess.run(["gh","release","download",source_tag,"--repo",repo,"--pattern",name,"--dir",str(work)],check=True)
+              with (work/name).open("rb") as f:
+                  h=hashlib.file_digest(f,"sha256").hexdigest()
+              if h!=digest:
+                  raise SystemExit(f"Digest mismatch: {name}")
+          PY
+          fingerprint="$(openssl pkey -in "$work/private.pem" -pubout -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
+          test "$fingerprint" = "56782c97de3e30f8a70d9fd03f093687ab586b96882f1a186fdb890290ee30c5"
+          openssl dgst -sha256 -sign "$work/private.pem" -out "$work/toolardo-release-manifest.json.sig" "$work/toolardo-release-manifest.json"
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "$work/toolardo-release-manifest.json.sig"
