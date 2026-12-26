@@ -44,7 +44,10 @@ jobs:
               name,digest=item["asset"],item["sha256"]
               if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,180}",name) or not re.fullmatch(r"[0-9a-f]{64}",digest):
                   raise SystemExit("Invalid asset metadata")
-              subprocess.run(["gh","release","download",tag,"--repo",repo,"--pattern",name,"--dir",str(work)],check=True)
+              source_tag=item.get("asset_release_tag",tag)
+              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(a[0-9]+|b[0-9]+|rc[0-9]+)?",source_tag):
+                  raise SystemExit("Invalid signed asset release tag")
+              subprocess.run(["gh","release","download",source_tag,"--repo",repo,"--pattern",name,"--dir",str(work)],check=True)
               with (work/name).open("rb") as f:
                   h=hashlib.file_digest(f,"sha256").hexdigest()
               if h!=digest:
