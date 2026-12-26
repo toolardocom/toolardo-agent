@@ -1,0 +1,18 @@
+[
+  {
+    "schema": 1,
+    "release_tag": "v0.2.0a1",
+    "skill": {
+      "version": "0.2.1"
+    },
+    "runtime": {
+      "version": "0.2.0a1",
+      "platform": "linux-x86_64",
+      "asset": "Toolardo-Local-AutoBridge-v0.2.0a1-linux-x86_64.zip",
+      "sha256": "b154b952d0378eb030eda294ef19e96107b6f3aec3333478659b091730a8e572",
+      "executable": "toolardo-local",
+      "executable_sha256": "d14228721cda784d059b4f1f2294f98ba50117d977c9ec26ab53d60357bd4133",
+      "browser_executable": null
+    }
+  }
+]

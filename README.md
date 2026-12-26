@@ -1,38 +1,42 @@
 # Toolardo Agent — Local AutoBridge
 
-Toolardo Local AutoBridge is a Linux CLI for AI agents and people who want to use Toolardo's actual public web tools, with processing performed by a browser on their own machine. Instead of maintaining a second set of tool engines, the agent controls the real Toolardo web UI.
+Use Toolardo's actual public browser tools locally. AutoBridge controls the genuine web UI rather than shipping a second set of processing engines.
 
-## Release v0.2.0a1 (transition preview)
+## Signed release v0.2.0a2 — Full and Lite
 
-Download the official Linux x86_64 archive from [GitHub Releases](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a1):
+- [Full v0.2.0a2](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a2): the unchanged AutoBridge binary plus verified Chromium Headless Shell 156.0.8078.159, 202 MB, no separate browser install.
+- [Lite v0.2.0a1](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a1): smaller package for an already working compatible Chrome/Chromium.
+- [Universal Skill](skills/toolardo-agent/SKILL.md) v0.2.2 includes version checks, a pinned publisher key, safe local runtime installation, browser discovery, and signed self-update staging.
 
-`Toolardo-Local-AutoBridge-v0.2.0a1-linux-x86_64.zip`
+Full was tested on Linux x86_64 / Debian 13 / glibc 2.41. Compatible OS libraries, sandbox permissions and live HTTPS are still necessary. No Windows or macOS binaries are offered; cross-distribution compatibility is not certified.
 
-ZIP SHA-256: `b154b952d0378eb030eda294ef19e96107b6f3aec3333478659b091730a8e572`
+### Install via a supported agent skill manager
 
-Requirements: Linux x86_64, compatible glibc, installed Chrome or Chromium, HTTPS connection to Toolardo.com and mcp.toolardo.com. The binary was verified on Debian 13/glibc 2.41; older distros (including some WSL installations) are not certified. The browser is not bundled. Windows and macOS packages are not currently offered. Python installation is not required for the provided executable. The executable is not code-signed.
-
-Review the release and verify its checksum before running it. Extract the archive to a directory you trust, then:
+Install the complete Skill ZIP from the release (not just SKILL.md). Then, from the Skill folder:
 
 ```bash
-sha256sum Toolardo-Local-AutoBridge-v0.2.0a1-linux-x86_64.zip
-unzip Toolardo-Local-AutoBridge-v0.2.0a1-linux-x86_64.zip -d toolardo-local
-cd toolardo-local
+python3 scripts/bootstrap.py check
+python3 scripts/bootstrap.py install --download
+python3 scripts/bootstrap.py doctor --probe-browser
+```
+
+A working system browser and the trusted Lite seed can instead use `install --flavor lite --download`. Downloads and executable installs require operator approval. Verify the publisher public key fingerprint independently (SHA-256 of DER):
+
+`56782c97de3e30f8a70d9fd03f093687ab586b96882f1a186fdb890290ee30c5`
+
+The Skill compares its own version and runtime versions to signed release manifests. A new verified Skill is staged for the platform's supported skill-update mechanism; not every platform permits an installed Skill to replace itself.
+
+### Manual Full package usage
+
+```bash
+unzip Toolardo-Local-AutoBridge-Full-v0.2.0a2-linux-x86_64.zip -d toolardo-full
+cd toolardo-full
 sha256sum -c SHA256SUMS
-chmod +x toolardo-local
-./toolardo-local catalog --query sqlite
-./toolardo-local meter-tools
-./toolardo-local account
-./toolardo-local inspect sqlite-database-studio --workspace "$PWD"
+./toolardo-local catalog --query "PDF to Excel"
+./toolardo-local inspect pdf-to-excel --workspace "$PWD/samples" --browser-path "$PWD/browser/toolardo-chromium"
 ```
 
-The archive includes synthetic example files and workflows. To run the bundled sample:
-
-```bash
-./toolardo-local run sqlite-database-studio --workspace "$PWD" --allow-file fixture.sql --workflow "$PWD/sqlite-workflow.json" --max-credits 0
-```
-
-A nonstandard browser location can be supplied with `--browser-path /path/to/chrome`. For agent integration, see [SKILL.md](SKILL.md). Inspect tool controls before creating a workflow; use `session` for interactive JSONL tool control. Return verified local artifact paths.
+The bundled headless browser supports the operator's existing proxy and configured trust store without disabling TLS or sandbox protections. A real digital PDF-to-Excel test generated an XLSX, independently verified for leading-zero product codes and European numeric formats at zero credits. This is not an all-tool or scanned-OCR certification. See the release notes for specific scope.
 
 ## How it works
 
