@@ -15,7 +15,7 @@ def emit(v):print(json.dumps(v,ensure_ascii=True,separators=(',',':')),flush=Tru
 def request(path,method='GET',value=None):
     key=os.getenv('TOOLARDO_API_KEY','')
     if key and not re.fullmatch(r'td_[A-Za-z0-9_-]{48}',key):raise ClientError('Invalid Toolardo key format')
-    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.0a1'}
+    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.1a1'}
     if key:h['Authorization']='Bearer '+key
     body=None
     if value is not None:body=json.dumps(value,ensure_ascii=True,separators=(',',':')).encode();h['Content-Type']='application/json'
@@ -73,7 +73,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='mode',required=True)
     sub.add_parser('health');sub.add_parser('catalog')
     for mode in ('inspect','run','session'):
-        a=sub.add_parser(mode);a.add_argument('tool');a.add_argument('--workspace',required=True,type=Path);a.add_argument('--allow-file',action='append',default=[]);a.add_argument('--consent-hosted',action='store_true',required=True,help='Explicit user consent for remote processing and selected file upload');a.add_argument('--strict-offline-after-input',action='store_true')
+        a=sub.add_parser(mode);a.add_argument('tool');a.add_argument('--workspace',required=True,type=Path);a.add_argument('--allow-file',action='append',default=[]);a.add_argument('--consent-hosted',action='store_true',required=True,help='Explicit user consent for remote processing and selected file upload');a.add_argument('--strict-offline-after-input',action='store_true');a.add_argument('--consent-sensitive-hosted',action='store_true',help='Explicit separate consent for sensitive cryptographic/credential tools running remotely')
         if mode=='run':a.add_argument('--workflow',required=True,type=Path)
     a=p.parse_args()
     try:
@@ -89,7 +89,7 @@ def main():
         root=ws/'toolardo-hosted-results'
         if root.is_symlink():raise ClientError('Output directory must not be symlink')
         root.mkdir(mode=0o700,exist_ok=True);out=root/secrets.token_hex(10);out.mkdir(mode=0o700)
-        started=request('/sessions','POST',{'tool':a.tool,'files':files,'consent':True,'strict':a.strict_offline_after_input,'max_credits':0})
+        started=request('/sessions','POST',{'tool':a.tool,'files':files,'consent':True,'strict':a.strict_offline_after_input,'max_credits':0,**({'consent_sensitive':True} if a.consent_sensitive_hosted else {})})
         del files
         sid=started.pop('session_id')
         if not re.fullmatch('[a-f0-9]{48}',sid):raise ClientError('Invalid session response')
