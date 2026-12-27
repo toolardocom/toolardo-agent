@@ -1,6 +1,32 @@
-# Toolardo Agent — Local AutoBridge
+# Toolardo Agent — Local AutoBridge and Hosted Browser
 
-Use Toolardo's actual public browser tools locally. AutoBridge controls the genuine web UI rather than shipping a second set of processing engines.
+Use Toolardo's actual public tools from compatible AI agents without maintaining a second set of processing engines. Choose explicitly between processing within the client environment and remote processing on Toolardo's infrastructure.
+
+## Hosted Browser pilot v0.3.2a1 (live)
+
+- 635 public tools discovered in the 27 December 2026 live catalog; not an all-tool correctness certification.
+- The existing Toolardo website executes in a sandboxed warm browser pool on the VPS. The client needs Python 3.8+ and HTTPS, not local Chromium, Playwright or a native Linux binary.
+- Free pilot: zero credits, one quota authorization per admitted session. Two isolated simultaneous slots, five-minute idle timeout, fifteen-minute maximum session. Capacity refusal returns HTTP 503 and `Retry-After` without quota debit.
+- Per-session anonymous credentials keep subsequent requests associated with the same isolated session across changing egress connections. Account credentials are supported separately.
+- **Remote mode requires explicit consent** to sending selected inputs. For confidential workflows, prefer supported local processing. See the [Privacy Policy](https://toolardocom.github.io/open-source-tool-catalog/privacy-policy.html) and [Hosted Browser instructions](skills/toolardo-agent/references/hosted-pilot.md).
+
+Install the complete verified Skill using the platform's supported skill manager from [official releases](https://github.com/toolardocom/toolardo-agent/releases). From its directory, check readiness:
+
+```bash
+python3 scripts/bootstrap.py check
+python3 scripts/hosted.py health
+python3 scripts/hosted.py catalog
+```
+
+Use `hosted.py session` or `hosted.py run` for explicitly approved inputs. No browser installation or native CLI probe is required for hosted mode. The agent must inspect actual controls, verify the result and explicitly close the session. See the hosted reference for a complete workflow.
+
+### Measured pilot results
+
+Live HTTPS QA verified two simultaneous synthetic PDF→Excel conversions, quota enforcement, capacity refusal, session isolation, idle expiry and subsequent slot reuse. In an independent v0.3.2 real Turkish invoice test on 27 December 2026, Gemini reported a **0.536 s** prewarmed session open, **2.344 s** first conversion and **1.486 s** second conversion including upload and download; the two XLSX files were byte-identical and selected fields matched, with zero credits. These are measured examples, not service-level or all-tool guarantees.
+
+## Local AutoBridge (optional)
+
+Use Toolardo's actual public browser tools in the client environment. The local mode does not upload selected files to the authorization endpoint; network-dependent operations are separate.
 
 ## Signed release v0.2.0a2 — Full and Lite
 
@@ -53,6 +79,6 @@ On 26 December 2026, the live local authorization API listed 602 eligible browse
 
 ## Migration from older CLI and remote MCP
 
-The old hosted engine is being deprecated. During the transition existing hosted requests remain available, subject to the existing policy. The planned retirement timestamp will be communicated through old service responses where supported. An existing installation does not automatically become local: it needs a one-time deliberate installation of this release and updated agent instructions. The new CLI requires a local execution environment with a browser. Remote-only MCP clients that cannot run a local browser do not currently have a drop-in replacement; do not promise that they do.
+Legacy hosted CLI/MCP engines are distinct from the new Hosted Browser pilot and remain subject to their existing policy. The Hosted Browser client is Python-based and is not itself a drop-in MCP endpoint; an agent must support the client workflow or a compatible integration. The local native CLI requires a working client-side browser. Choose the mode explicitly; do not silently substitute one for another.
 
 Public links: [Toolardo.com](https://toolardo.com) · [Official releases](https://github.com/toolardocom/toolardo-agent/releases)
