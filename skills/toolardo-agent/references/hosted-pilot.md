@@ -1,4 +1,4 @@
-# Hosted Browser pilot (v0.3.2a1)
+# Hosted Browser pilot (client v0.3.2a1; skill v0.2.5 / release v0.3.2a2)
 
 **Deployed, free, capacity-limited experimental pilot; check live health before each use.** The hosted mode drives the actual public Toolardo website using sandboxed Chromium on Toolardo's server. It is not the older hosted conversion engine. It does **not** require a local Chromium installation, a Linux native CLI binary, glibc 2.41, or a Playwright installation on the client. Python 3.8+ and outbound HTTPS are required.
 
@@ -6,7 +6,7 @@ Always make a deliberate mode choice:
 - Local AutoBridge: selected files stay in the operator's local working environment. Its signed runtime and browser checks remain unchanged.
 - Hosted Browser: explicitly consent to sending only selected files and inputs to `https://mcp.toolardo.com` for remote execution. Do not silently fall back. Do not claim local-device privacy or automatic tool correctness.
 
-First, from the installed skill directory:
+Install the complete signed Skill archive through the platform's supported skill manager. Skill v0.2.5 stores the same publisher public key as `assets/update-public.txt`, a standard PEM-format text asset; no trust key rotation or runtime change. Do not edit a verified archive. For hosted-only use, do not run the local runtime installation commands. First, from the installed skill directory:
 
 ```sh
 python3 scripts/bootstrap.py check
