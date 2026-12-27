@@ -12,11 +12,14 @@ class ClientError(Exception):pass
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise ClientError('HTTP redirect refused')
 def emit(v):print(json.dumps(v,ensure_ascii=True,separators=(',',':')),flush=True)
-def request(path,method='GET',value=None):
+def request(path,method='GET',value=None,*,session_token=None):
     key=os.getenv('TOOLARDO_API_KEY','')
     if key and not re.fullmatch(r'td_[A-Za-z0-9_-]{48}',key):raise ClientError('Invalid Toolardo key format')
-    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.1a1'}
-    if key:h['Authorization']='Bearer '+key
+    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.2a1'}
+    if session_token is not None:
+        if key or not isinstance(session_token,str) or not re.fullmatch('[a-f0-9]{64}',session_token) or not re.fullmatch(r'/sessions/[a-f0-9]{48}(?:/step)?',path):raise ClientError('Invalid or out-of-scope session token')
+        h['Authorization']='ToolardoSession '+session_token
+    elif key:h['Authorization']='Bearer '+key
     body=None
     if value is not None:body=json.dumps(value,ensure_ascii=True,separators=(',',':')).encode();h['Content-Type']='application/json'
     req=urllib.request.Request(BASE+path,data=body,headers=h,method=method)
@@ -52,13 +55,13 @@ def selected(workspace,names):
         if len(raw)!=size:raise ClientError('Input changed during read')
         files.append({'name':alias,'base64':base64.b64encode(raw).decode()})
     return files,mapping
-def step(s,sid,aliases,out):
+def step(s,sid,aliases,out,session_token=None):
     if type(s)is not dict:raise ClientError('Invalid workflow step')
     s=dict(s)
     if s.get('op')=='upload':
         if not isinstance(s.get('files'),list) or not all(isinstance(x,str) and x in aliases for x in s['files']):raise ClientError('Upload not selected by operator')
         s['files']=[aliases[x] for x in s['files']]
-    r=request('/sessions/'+sid+'/step','POST',s)
+    r=request('/sessions/'+sid+'/step','POST',s,session_token=session_token)
     artifact=r.pop('artifact',None)
     if artifact:
         raw=base64.b64decode(artifact['base64'],validate=True)
@@ -89,23 +92,27 @@ def main():
         root=ws/'toolardo-hosted-results'
         if root.is_symlink():raise ClientError('Output directory must not be symlink')
         root.mkdir(mode=0o700,exist_ok=True);out=root/secrets.token_hex(10);out.mkdir(mode=0o700)
-        started=request('/sessions','POST',{'tool':a.tool,'files':files,'consent':True,'strict':a.strict_offline_after_input,'max_credits':0,**({'consent_sensitive':True} if a.consent_sensitive_hosted else {})})
+        guest=not bool(os.getenv('TOOLARDO_API_KEY',''))
+        started=request('/sessions','POST',{'tool':a.tool,'files':files,'consent':True,'strict':a.strict_offline_after_input,'max_credits':0,**({'consent_sensitive':True} if a.consent_sensitive_hosted else {}),**({'session_auth':'token-v1'} if guest else {})})
         del files
         sid=started.pop('session_id')
+        session_token=started.pop('session_token',None)
+        if guest and (not isinstance(session_token,str) or not re.fullmatch('[a-f0-9]{64}',session_token)):raise ClientError('Guest session token missing or invalid; no IP fallback')
+        if not guest and session_token is not None:raise ClientError('Unexpected guest session token')
         if not re.fullmatch('[a-f0-9]{48}',sid):raise ClientError('Invalid session response')
         emit(started)
         try:
-            if a.mode=='inspect':emit(step({'op':'snapshot'},sid,aliases,out))
+            if a.mode=='inspect':emit(step({'op':'snapshot'},sid,aliases,out,session_token))
             elif a.mode=='run':
-                for i,s in enumerate(workflow):emit({'step':i,'result':step(s,sid,aliases,out)})
+                for i,s in enumerate(workflow):emit({'step':i,'result':step(s,sid,aliases,out,session_token)})
             else:
                 for line in sys.stdin:
                     s=json.loads(line)
                     if s=={'op':'close'}:break
-                    emit(step(s,sid,aliases,out))
+                    emit(step(s,sid,aliases,out,session_token))
             emit({'status':'workflow_finished_not_content_certification','output_directory':str(out)})
         finally:
-            try:request('/sessions/'+sid,'DELETE')
+            try:request('/sessions/'+sid,'DELETE',session_token=session_token)
             except ClientError:emit({'warning':'Session closure not confirmed; server idle expiry applies'})
         return 0
     except (ClientError,ValueError,OSError,KeyError,TypeError) as e:
