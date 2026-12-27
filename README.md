@@ -10,7 +10,7 @@ Use Toolardo's actual public tools from compatible AI agents without maintaining
 - Per-session anonymous credentials keep subsequent requests associated with the same isolated session across changing egress connections. Account credentials are supported separately.
 - **Remote mode requires explicit consent** to sending selected inputs. For confidential workflows, prefer supported local processing. See the [Privacy Policy](https://toolardocom.github.io/open-source-tool-catalog/privacy-policy.html) and [Hosted Browser instructions](skills/toolardo-agent/references/hosted-pilot.md).
 
-Install the complete verified Skill v0.2.5 using your platform's supported skill manager from [official releases](https://github.com/toolardocom/toolardo-agent/releases). The v0.3.2a2 distribution update uses a plain-text `assets/update-public.txt` public key (identical key bytes and publisher fingerprint), avoiding an ambiguous binary MIME classification. The tested Hosted Browser client is unchanged. Never modify a signed archive after verification. From its directory, check readiness:
+Install the complete verified Skill v0.2.5 using your platform's supported skill manager from [official releases](https://github.com/toolardocom/toolardo-agent/releases). The v0.3.2a2 distribution update represents the public key in the `public_key_pem` field of `assets/update-public.json` (identical PEM bytes and publisher fingerprint), giving the asset an unambiguous JSON MIME type. The tested Hosted Browser client is unchanged. Never modify a signed archive after verification. From its directory, check readiness:
 
 ```bash
 python3 scripts/bootstrap.py check
