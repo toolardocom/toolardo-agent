@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent.parent
 PIN = json.loads((HERE / "assets/release-pin.json").read_text())
 LEGACY_PINS = json.loads((HERE / "assets/legacy-pins.json").read_text()) if (HERE / "assets/legacy-pins.json").is_file() else []
 TRUSTED_PINS = [PIN, *LEGACY_PINS]
-BUNDLED_PUBLIC_KEY = HERE / "assets/update-public.txt"
+BUNDLED_PUBLIC_KEY = HERE / "assets/update-public.json"
 ROOT = Path(os.environ.get("TOOLARDO_HOME", Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "toolardo"))
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "toolardo"
 REPO = "https://github.com/toolardocom/toolardo-agent"
@@ -155,6 +155,26 @@ def trust_key(explicit=None):
         raise Problem("TRUST_KEY_MISSING", "Install the publisher's independently verified public key first.")
     return key
 
+def trust_key_bytes(explicit=None):
+    key = trust_key(explicit)
+    if key.stat().st_size > MAX_META:
+        raise Problem("TRUST_KEY_INVALID", "Publisher public key is too large.")
+    raw = key.read_bytes()
+    if key.suffix.lower() == ".json":
+        try:
+            value = json.loads(raw.decode("utf-8"))
+            if not isinstance(value, dict) or set(value) != {"schema", "public_key_pem"} or type(value["schema"]) is not int or value["schema"] != 1:
+                raise ValueError("Invalid public-key schema")
+            pem = value["public_key_pem"]
+            if not isinstance(pem, str) or not pem.startswith("-----BEGIN PUBLIC KEY-----\n") or not pem.endswith("-----END PUBLIC KEY-----\n"):
+                raise ValueError("Invalid PEM public key")
+            raw = pem.encode("ascii")
+        except (ValueError, TypeError, UnicodeError) as e:
+            raise Problem("TRUST_KEY_INVALID", "Malformed publisher public-key JSON.") from e
+    if not raw:
+        raise Problem("TRUST_KEY_INVALID", "Publisher public key is empty.")
+    return raw
+
 def signed_manifest(path, signature, key=None):
     path, signature = Path(path), Path(signature)
     if path.stat().st_size > MAX_META or signature.stat().st_size > MAX_META:
@@ -162,8 +182,13 @@ def signed_manifest(path, signature, key=None):
     openssl = shutil.which("openssl")
     if not openssl:
         raise Problem("OPENSSL_MISSING", "Cannot verify the release signature without OpenSSL.")
-    p = subprocess.run([openssl, "dgst", "-sha256", "-verify", str(trust_key(key)), "-signature", str(signature), str(path)],
-                       capture_output=True, text=True, timeout=10)
+    # PEM is ordinary public-key data, represented in a JSON package asset.
+    # OpenSSL receives the exact verified key bytes in a private temporary directory.
+    with tempfile.TemporaryDirectory(prefix="toolardo-key-") as temp:
+        pem_path = Path(temp) / "public.pem"
+        pem_path.write_bytes(trust_key_bytes(key))
+        p = subprocess.run([openssl, "dgst", "-sha256", "-verify", str(pem_path), "-signature", str(signature), str(path)],
+                           capture_output=True, text=True, timeout=10)
     if p.returncode:
         raise Problem("SIGNATURE_INVALID", "Publisher signature verification failed.")
     return validate_manifest(json.loads(path.read_text()))
@@ -444,7 +469,7 @@ def install_pinned(args):
 
 def apply_update(args):
     # The private trust anchor is independent of GitHub. Retain it for later use.
-    if args.trusted_key and sha256(trust_key(args.trusted_key)) != sha256(trust_key()):
+    if args.trusted_key and trust_key_bytes(args.trusted_key) != trust_key_bytes():
         raise Problem("TRUST_KEY_NOT_CONFIGURED", "Use the configured, independently trusted publisher key before applying an update.")
     m = signed_manifest(args.manifest, args.signature)
     tag = m["release_tag"]
