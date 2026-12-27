@@ -1,4 +1,4 @@
-# Hosted Browser pilot (client v0.3.2a1; skill v0.2.5 / release v0.3.2a2)
+# Hosted Browser pilot (client v0.3.2a3; skill v0.2.6 / release v0.3.2a3)
 
 **Deployed, free, capacity-limited experimental pilot; check live health before each use.** The hosted mode drives the actual public Toolardo website using sandboxed Chromium on Toolardo's server. It is not the older hosted conversion engine. It does **not** require a local Chromium installation, a Linux native CLI binary, glibc 2.41, or a Playwright installation on the client. Python 3.8+ and outbound HTTPS are required.
 
@@ -6,7 +6,7 @@ Always make a deliberate mode choice:
 - Local AutoBridge: selected files stay in the operator's local working environment. Its signed runtime and browser checks remain unchanged.
 - Hosted Browser: explicitly consent to sending only selected files and inputs to `https://mcp.toolardo.com` for remote execution. Do not silently fall back. Do not claim local-device privacy or automatic tool correctness.
 
-Install the complete signed Skill archive through the platform's supported skill manager. Skill v0.2.5 stores the same PEM-format publisher public key in the `public_key_pem` field of `assets/update-public.json`, a standard JSON data asset; no trust key rotation or runtime change. Do not edit a verified archive. For hosted-only use, do not run the local runtime installation commands. First, from the installed skill directory:
+Install the complete signed Skill archive through the platform's supported skill manager. Skill v0.2.6 stores the same PEM-format publisher public key in the `public_key_pem` field of `assets/update-public.json`, a standard JSON data asset; no trust key rotation or runtime change. Do not edit a verified archive. For hosted-only use, do not run the local runtime installation commands. First, from the installed skill directory:
 
 ```sh
 python3 scripts/bootstrap.py check
@@ -23,6 +23,14 @@ After explicit user consent, use a workspace and declare only the selected files
 ```sh
 python3 scripts/hosted.py session pdf-to-excel --workspace "$JOB" --allow-file selected.pdf --consent-hosted
 ```
+
+For a straightforward PDF to Excel conversion, prefer the signed client's built-in reviewed preset, which uses the actual web interface. No generated executable script or workflow file is necessary. After the required readiness checks and explicit consent to send the listed PDFs to Toolardo's VPS, call the installed client directly:
+
+```sh
+python3 scripts/hosted.py run pdf-to-excel --workspace "$JOB" --allow-file selected.pdf --consent-hosted --preset pdf-to-excel
+```
+
+Repeat `--allow-file` for each explicitly selected PDF if needed; the web tool may return a ZIP for batch conversion. The preset uses the verified PDF file input and conversion button with the page's default settings, integrity-checks the returned artifact, and closes the session in the existing client cleanup path. If custom settings or different controls are needed, use a reviewed JSON workflow or one interactive session. Do not create temporary executable Python or shell wrappers for individual steps. Do not bypass, suppress, or repeatedly retry a platform safety decision; a provider may still require separate approval even for the direct preset. Stop and report an unexpected control or denied action. Verify workbook content after download.
 
 Send JSONL UI steps through stdin and consume compact JSONL responses. Start with snapshot; selectors and refs belong to the current session. Anonymous sessions now use a 256-bit per-session credential after creation rather than requiring the same egress IP for every step. The client stores it only in process memory and does not print it. It is scoped to step/close on the selected session, cannot authorize new sessions, and expires with that session. Do not copy, disclose, or embed session credentials in URLs, prompts, logs or workflow files. Authenticated accounts retain their existing key-based isolation and quota. Do not silently fall back to older IP-bound guest behavior. Use ordinary UI steps and inspect the actual result. To close explicitly, send `{"op":"close"}`. For known reviewed workflows use `run --workflow "$JOB/workflow.json"` with the same flags. Inspect-only sessions also use an authorization; use a single interactive session when practical. Local artifact bytes are integrity-checked and written to the workspace, not expanded as base64 in model output.
 

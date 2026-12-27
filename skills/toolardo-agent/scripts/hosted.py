@@ -15,7 +15,7 @@ def emit(v):print(json.dumps(v,ensure_ascii=True,separators=(',',':')),flush=Tru
 def request(path,method='GET',value=None,*,session_token=None):
     key=os.getenv('TOOLARDO_API_KEY','')
     if key and not re.fullmatch(r'td_[A-Za-z0-9_-]{48}',key):raise ClientError('Invalid Toolardo key format')
-    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.2a1'}
+    h={'Accept':'application/json','User-Agent':'Toolardo-Hosted/0.3.2a3'}
     if session_token is not None:
         if key or not isinstance(session_token,str) or not re.fullmatch('[a-f0-9]{64}',session_token) or not re.fullmatch(r'/sessions/[a-f0-9]{48}(?:/step)?',path):raise ClientError('Invalid or out-of-scope session token')
         h['Authorization']='ToolardoSession '+session_token
@@ -72,12 +72,24 @@ def step(s,sid,aliases,out,session_token=None):
         with p.open('xb') as f:f.write(raw)
         r.update(path=str(p),bytes=len(raw),sha256=artifact['sha256'])
     return r
+def reviewed_preset(tool, names, preset):
+    if preset != 'pdf-to-excel' or tool != 'pdf-to-excel':
+        raise ClientError('Preset does not match the selected tool')
+    if not names or any(Path(name).suffix.lower() != '.pdf' for name in names):
+        raise ClientError('PDF to Excel preset requires explicitly selected PDF files')
+    return [
+        {'op':'upload','target':{'selector':'#fileInput'},'files':list(names)},
+        {'op':'download','target':{'selector':'#runButton'},'seconds':120},
+    ]
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='mode',required=True)
     sub.add_parser('health');sub.add_parser('catalog')
     for mode in ('inspect','run','session'):
         a=sub.add_parser(mode);a.add_argument('tool');a.add_argument('--workspace',required=True,type=Path);a.add_argument('--allow-file',action='append',default=[]);a.add_argument('--consent-hosted',action='store_true',required=True,help='Explicit user consent for remote processing and selected file upload');a.add_argument('--strict-offline-after-input',action='store_true');a.add_argument('--consent-sensitive-hosted',action='store_true',help='Explicit separate consent for sensitive cryptographic/credential tools running remotely')
-        if mode=='run':a.add_argument('--workflow',required=True,type=Path)
+        if mode=='run':
+            choice=a.add_mutually_exclusive_group(required=True)
+            choice.add_argument('--workflow',type=Path)
+            choice.add_argument('--preset',choices=['pdf-to-excel'],help='Reviewed workflow; uses only explicitly selected PDF files')
     a=p.parse_args()
     try:
         if a.mode in ('health','catalog'):emit(request('/health' if a.mode=='health' else '/tools'));return 0
@@ -86,7 +98,7 @@ def main():
         if a.mode=='inspect' and a.allow_file:raise ClientError('Inspect does not take files')
         workflow=None
         if a.mode=='run':
-            workflow=json.loads(a.workflow.read_text())
+            workflow=reviewed_preset(a.tool,a.allow_file,a.preset) if a.preset else json.loads(a.workflow.read_text())
             if type(workflow)is not list or len(workflow)>100:raise ClientError('Workflow must be list of up to 100 steps')
         files,aliases=selected(ws,a.allow_file)
         root=ws/'toolardo-hosted-results'

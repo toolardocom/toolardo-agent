@@ -3,7 +3,11 @@ name: toolardo-agent
 description: Discover and run Toolardo's actual public browser tools via the local AutoBridge CLI for authorized document, spreadsheet, SQL, chemistry, data and other workflows. Check the skill, runtime and browser prerequisites on every invocation; discover exact tools and verify local results.
 ---
 
-# Toolardo Local AutoBridge
+# Toolardo Agent — installation entrypoint
+
+**Current canonical Skill:** [skills/toolardo-agent/SKILL.md](skills/toolardo-agent/SKILL.md). Install the complete signed release archive from [official releases](https://github.com/toolardocom/toolardo-agent/releases); this repository-root legacy guide is not a standalone Skill package. Hosted Browser users must follow the canonical hosted guide, including explicit remote processing consent.
+
+## Legacy Local AutoBridge instructions
 
 Skill bootstrap version 0.2.3; current trusted Full runtime seed 0.2.0a2 (Linux x86_64 preview), with the unchanged 0.2.0a1 executable and verified bundled Chromium Headless Shell 156.0.8078.159. The skill is an instruction bundle with a deterministic bootstrap, not a web browser or a hosted processing engine. Resolve the path to this skill directory from the installed skill, never from a previous conversation's temporary workspace.
 

@@ -2,7 +2,7 @@
 
 Use Toolardo's actual public tools from compatible AI agents without maintaining a second set of processing engines. Choose explicitly between processing within the client environment and remote processing on Toolardo's infrastructure.
 
-## Hosted Browser pilot — release v0.3.2a2 (live)
+## Hosted Browser pilot — release v0.3.2a3 (live)
 
 - 635 public tools discovered in the 27 December 2026 live catalog; not an all-tool correctness certification.
 - The existing Toolardo website executes in a sandboxed warm browser pool on the VPS. The client needs Python 3.8+ and HTTPS, not local Chromium, Playwright or a native Linux binary.
@@ -10,7 +10,7 @@ Use Toolardo's actual public tools from compatible AI agents without maintaining
 - Per-session anonymous credentials keep subsequent requests associated with the same isolated session across changing egress connections. Account credentials are supported separately.
 - **Remote mode requires explicit consent** to sending selected inputs. For confidential workflows, prefer supported local processing. See the [Privacy Policy](https://toolardocom.github.io/open-source-tool-catalog/privacy-policy.html) and [Hosted Browser instructions](skills/toolardo-agent/references/hosted-pilot.md).
 
-Install the complete verified Skill v0.2.5 using your platform's supported skill manager from [official releases](https://github.com/toolardocom/toolardo-agent/releases). The v0.3.2a2 distribution update represents the public key in the `public_key_pem` field of `assets/update-public.json` (identical PEM bytes and publisher fingerprint), giving the asset an unambiguous JSON MIME type. The tested Hosted Browser client is unchanged. Never modify a signed archive after verification. From its directory, check readiness:
+Install the complete verified Skill v0.2.6 using your platform's supported skill manager from [official releases](https://github.com/toolardocom/toolardo-agent/releases). The v0.3.2a2 distribution update represents the public key in the `public_key_pem` field of `assets/update-public.json` (identical PEM bytes and publisher fingerprint), giving the asset an unambiguous JSON MIME type. The v0.3.2a3 update adds a reviewed PDF-to-Excel preset; no temporary executable script is required for this workflow. Never modify a signed archive after verification. From its directory, check readiness:
 
 ```bash
 python3 scripts/bootstrap.py check
@@ -18,7 +18,7 @@ python3 scripts/hosted.py health
 python3 scripts/hosted.py catalog
 ```
 
-Use `hosted.py session` or `hosted.py run` for explicitly approved inputs. No browser installation or native CLI probe is required for hosted mode. The agent must inspect actual controls, verify the result and explicitly close the session. See the hosted reference for a complete workflow.
+Use `hosted.py session` or `hosted.py run` for explicitly approved inputs. For a PDF selected and explicitly approved for VPS processing, run the installed signed client directly: `python3 scripts/hosted.py run pdf-to-excel --workspace "$JOB" --allow-file selected.pdf --consent-hosted --preset pdf-to-excel`. Platform safety approvals still apply. No browser installation or native CLI probe is required for hosted mode. The agent must inspect actual controls, verify the result and explicitly close the session. See the hosted reference for a complete workflow.
 
 ### Measured pilot results
 
@@ -32,7 +32,7 @@ Use Toolardo's actual public browser tools in the client environment. The local 
 
 - [Full v0.2.0a2](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a2): the unchanged AutoBridge binary plus verified Chromium Headless Shell 156.0.8078.159, 202 MB, no separate browser install.
 - [Lite v0.2.0a1](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a1): smaller package for an already working compatible Chrome/Chromium.
-- [Universal Skill](skills/toolardo-agent/SKILL.md) [v0.2.3](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.2.0a3) includes Atom-based version checks, a pinned publisher key, safe local runtime installation, browser discovery, and signed self-update staging.
+- [Universal Skill](skills/toolardo-agent/SKILL.md) [v0.2.6](https://github.com/toolardocom/toolardo-agent/releases/tag/v0.3.2a3) includes Atom-based version checks, a pinned publisher key, safe local runtime installation, browser discovery, and signed self-update staging.
 
 Full was tested on Linux x86_64 / Debian 13 / glibc 2.41. Compatible OS libraries, sandbox permissions and live HTTPS are still necessary. No Windows or macOS binaries are offered; cross-distribution compatibility is not certified.
 
